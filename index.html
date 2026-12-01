@@ -174,8 +174,8 @@ const T = {
     askBack: "Back to questions",
     mic: "Speak",
     micOn: "Listening. Tap again to stop.",
-    micNo: "Voice does not work in this browser. Please type your question.",
-    micDenied: "The microphone is not available. Please type your question.",
+    micNo: "Voice input does not work in this browser. Tap the text field above and use the microphone on your keyboard instead, then tap Ask.",
+    micDenied: "Voice input is blocked on this phone. Tap the text field above and use the microphone on your keyboard instead, then tap Ask.",
     askHint: "Tap the microphone and say what you need, or type it.",
     noMatch: "I could not match your question. Would you like to call a staff member?",
     youAsked: "You asked",
@@ -268,8 +268,8 @@ const T = {
     askBack: "Zurück zu den Fragen",
     mic: "Sprechen",
     micOn: "Ich höre zu. Tippen Sie noch einmal zum Beenden.",
-    micNo: "Sprache funktioniert in diesem Browser nicht. Bitte schreiben Sie Ihre Frage.",
-    micDenied: "Das Mikrofon ist nicht verfügbar. Bitte schreiben Sie Ihre Frage.",
+    micNo: "Spracheingabe geht in diesem Browser nicht. Tippen Sie oben ins Textfeld und nutzen Sie das Mikrofon auf Ihrer Tastatur, dann auf Fragen tippen.",
+    micDenied: "Spracheingabe ist auf diesem Handy blockiert. Tippen Sie oben ins Textfeld und nutzen Sie das Mikrofon auf Ihrer Tastatur, dann auf Fragen tippen.",
     askHint: "Tippen Sie auf das Mikrofon und sagen Sie, was Sie brauchen, oder schreiben Sie es.",
     noMatch: "Ich konnte Ihre Frage nicht zuordnen. Möchten Sie einen Mitarbeiter rufen?",
     youAsked: "Ihre Frage",
@@ -843,9 +843,9 @@ function closeStaff() { $("staffSheet").classList.add("hidden"); state.staffSent
 let recog = null;
 function toggleMic() {
   const x = t();
-  unlockTTS(); stopSpeaking();
+  stopSpeaking();
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { state.micMsg = x.micNo; note("mic", "not supported"); render(); return; }
+  if (!SR) { micFail(x.micNo, "not supported"); return; }
   if (state.listening && recog) { recog.stop(); return; }
   try {
     recog = new SR();
@@ -853,11 +853,19 @@ function toggleMic() {
     recog.interimResults = false;
     recog.maxAlternatives = 1;
     recog.onresult = (e) => { const txt = e.results[0][0].transcript; state.listening = false; state.micMsg = ""; note("mic", "spoke"); submitAsk(txt, "voice"); };
-    recog.onerror = (e) => { state.listening = false; state.micMsg = (e.error === "not-allowed" || e.error === "service-not-allowed") ? x.micDenied : (e.error === "no-speech" ? "" : x.micNo); note("mic", "error: " + e.error); render(); };
+    recog.onerror = (e) => {
+      if (e.error === "no-speech" || e.error === "aborted") { state.listening = false; state.micMsg = ""; note("mic", "error: " + e.error); render(); return; }
+      micFail((e.error === "not-allowed" || e.error === "service-not-allowed") ? x.micDenied : x.micNo, "error: " + e.error);
+    };
     recog.onend = () => { if (state.listening) { state.listening = false; render(); } };
+    recog.start(); // start first, directly in the tap (iPhone is strict about this)
     state.listening = true; state.micMsg = ""; note("mic", "started"); render();
-    recog.start();
-  } catch (err) { state.listening = false; state.micMsg = x.micNo; note("mic", "failed"); render(); }
+  } catch (err) { micFail(x.micNo, "failed: " + (err && err.message)); }
+}
+/* Fallback: open the keyboard so people can use the keyboard's own dictation microphone. */
+function micFail(msg, why) {
+  state.listening = false; state.micMsg = msg + " (" + why.replace("error: ", "") + ")"; note("mic", why); render();
+  const inp = $("askInput"); if (inp) try { inp.focus(); } catch (e) {}
 }
 function submitAsk(text, via) {
   text = (text || "").trim(); if (!text) return;
@@ -892,7 +900,7 @@ function act(b) {
     else { state.weight = v; state.tip = null; state.screen = "result"; note("weight", v); note("result", recommend().key); }
     render(); window.scrollTo(0, 0);
   }
-  else if (a === "ask") { state.screen = "ask"; state.micMsg = ""; note("open ask"); render(); }
+  else if (a === "ask") { unlockTTS(); state.screen = "ask"; state.micMsg = ""; note("open ask"); render(); }
   else if (a === "send") { unlockTTS(); submitAsk($("askInput").value, "text"); }
   else if (a === "showrec") { const e = state.asks[+b.dataset.i]; stopSpeaking(); state.wall = e.wall; state.weight = e.weight; state.screen = "result"; note("result", "from ask: " + recommend().key); render(); window.scrollTo(0, 0); }
   else if (a === "callstaff") { note("open staff", "from ask"); openStaff(); }
@@ -903,7 +911,7 @@ function act(b) {
   else if (a === "clearnotes") { notes = []; render(); }
   else if (a === "exitnotes") { location.hash = ""; }
 }
-$("dockAsk").onclick = () => { state.screen = "ask"; state.micMsg = ""; note("open ask"); render(); };
+$("dockAsk").onclick = () => { unlockTTS(); state.screen = "ask"; state.micMsg = ""; note("open ask"); render(); };
 $("dockStaff").onclick = () => { note("open staff"); openStaff(); };
 $("staffSheet").addEventListener("click", (e) => { if (e.target === $("staffSheet")) closeStaff(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeStaff(); });
