@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelf Decision Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one-column phone page, one decision per screen, large tap targets for older customers. */
+:root {
+  --bg: #f4f6f5;
+  --card: #ffffff;
+  --ink: #16211f;
+  --muted: #53625f;
+  --line: #cfd8d5;
+  --accent: #b94700;
+  --accent-ink: #ffffff;
+  --accent-soft: #ffe8d6;
+  --warn-bg: #fff3d6;
+  --warn-ink: #5c4200;
+  --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101716; --card: #19231f; --ink: #eef3f1; --muted: #a9b9b4; --line: #34443f;
+    --accent: #ff9a55; --accent-ink: #2a1500; --accent-soft: #4a2a10;
+    --warn-bg: #3a2f10; --warn-ink: #ffe3a3; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101716; --card: #19231f; --ink: #eef3f1; --muted: #a9b9b4; --line: #34443f;
+  --accent: #ff9a55; --accent-ink: #2a1500; --accent-soft: #4a2a10;
+  --warn-bg: #3a2f10; --warn-ink: #ffe3a3; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 19px; line-height: 1.45; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 16px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.badge { font-size: 14px; color: var(--muted); flex: 1; min-width: 0; }
+.lang { flex: none; display: inline-flex; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { font: inherit; font-size: 15px; font-weight: 700; padding: 6px 14px; border: 0; background: transparent; color: var(--ink); cursor: pointer; min-height: 40px; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-size: 22px; line-height: 1.2; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lead { color: var(--muted); }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.progress { font-size: 15px; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--accent); }
+button { font-family: inherit; }
+.btn { font-size: 19px; font-weight: 700; min-height: 60px; padding: 12px 18px; border-radius: 14px; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; text-align: center; }
+a.btn { text-decoration: none; }
+.btn.secondary { background: transparent; color: var(--accent); }
+.btn.small { min-height: 46px; font-size: 16px; padding: 8px 14px; }
+.btn:active { transform: translateY(1px); }
+.opt { text-align: left; justify-content: flex-start; flex-direction: column; align-items: flex-start; gap: 2px; background: var(--card); color: var(--ink); border-color: var(--line); }
+.opt .sub { font-weight: 400; font-size: 16px; color: var(--muted); }
+.opt:hover, .opt:focus-visible { border-color: var(--accent); }
+.opt.muted { border-style: dashed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.tip { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 14px 16px; font-size: 17px; }
+.tip b { display: block; margin-bottom: 2px; }
+.result-name { font-size: 28px; line-height: 1.15; font-weight: 700; text-wrap: balance; }
+.label { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+ul.list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 16px; }
+.note { font-size: 15px; color: var(--muted); }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 2px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+.dock-in { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; }
+.dock .btn { min-height: 54px; font-size: 17px; }
+.field { display: flex; gap: 10px; }
+.field input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); min-height: 56px; }
+.mic { width: 64px; flex: none; min-height: 56px; border-radius: 12px; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.mic[aria-pressed="true"] { background: #b3261e; border-color: #b3261e; color: #fff; }
+.bubble { background: var(--accent-soft); border-radius: 14px; padding: 14px 16px; }
+.bubble.q { background: var(--card); border: 2px solid var(--line); }
+.turn { display: flex; flex-direction: column; gap: 8px; }
+.turn + .turn { border-top: 2px dashed var(--line); padding-top: 12px; }
+.sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+.sheet { background: var(--card); width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+.hidden { display: none !important; }
+svg { flex: none; }
+table.log { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.log td, table.log th { text-align: left; border-bottom: 1px solid var(--line); padding: 6px 4px; }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: transform .08s; } }
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+<div class="dock" id="dock"><div class="dock-in">
+  <button class="btn secondary" id="dockAsk" type="button"></button>
+  <button class="btn" id="dockStaff" type="button"></button>
+</div></div>
+<div class="sheet-bg hidden" id="staffSheet" role="dialog" aria-modal="true" aria-labelledby="staffTitle"><div class="sheet" id="staffBody"></div></div>
+
+<script>
+/* ============================================================
+   CONTENT CONFIG. Team: edit here. Everything shown to customers lives in this block.
+   Recommendations are DRAFT examples for the student test. An OBI employee must confirm
+   them (and the photo-card letters A-E) before the test.
+   `aisle` and `shelf` are left empty on purpose: fill them in once the OBI employee confirms them.
+   ============================================================ */
+const CONFIG = {
+  photoCardLetter: { gk_plastic: "", gk_metal: "", exp6: "", exp8: "", exp10: "", universal: "" }, // optional, shown in notes only
+  aisle: {},   // e.g. { dowels: "Aisle 23", screws: "Aisle 24" }
+  surveyUrl: "" // paste the Google Form link here; a "Give feedback" button then appears after the recommendation and in the chat
+};
+
+const T = {
+  en: {
+    badge: "Student prototype, Group 3, FH Aachen. Not an official OBI service.",
+    startTitle: "Not sure which dowel to take?",
+    startLead: "Answer two quick questions and get one recommendation. No app, no login.",
+    start: "Start quick questions",
+    askTitle: "Or ask in your own words",
+    askLead: "Say or type what you want to hang and where.",
+    dockAsk: "Ask in my words",
+    dockStaff: "Call staff",
+    q1: "What kind of wall is it?",
+    q2: "How heavy is what you want to hang?",
+    step: (n) => `Question ${n} of 2`,
+    wall: {
+      plaster: ["Plasterboard", "Hollow behind. Sounds empty when you knock."],
+      solid: ["Brick or concrete", "Solid. Sounds dull when you knock."],
+      unsure: ["I don't know", ""]
+    },
+    weight: {
+      light: ["Light, up to 5 kg", "Picture, small mirror, clock"],
+      medium: ["Medium, 5 to 15 kg", "Shelf, large mirror, small cabinet"],
+      heavy: ["Heavy, over 15 kg", "Wall cabinet, TV bracket, heavy shelf"],
+      unsure: ["I don't know", ""]
+    },
+    wallShort: { plaster: "Plasterboard", solid: "Brick or concrete", unsure: "Wall: not sure" },
+    weightShort: { light: "Up to 5 kg", medium: "5 to 15 kg", heavy: "Over 15 kg", unsure: "Weight: not sure" },
+    tipWallTitle: "How to find out",
+    tipWall: "Knock on the wall. A hollow, drumming sound means plasterboard. A dull, solid sound means brick or concrete. A thumbtack that goes in easily also means plasterboard. Now choose again.",
+    tipWeightTitle: "How to find out",
+    tipWeight: "Check the label or box, or weigh it on a bathroom scale. If you still don't know, choose \"Medium\": we will then recommend a safe option. Now choose again.",
+    back: "Back",
+    recTitle: "We recommend",
+    why: "Why",
+    packTitle: "Look for this on the pack",
+    needTitle: "You also need",
+    altTitle: "If it is sold out",
+    yourAnswers: "Your answers",
+    change: "Change answers",
+    restart: "Start over",
+    unsureWall: "You were not sure about the wall, so we chose a dowel that works in solid and hollow walls.",
+    unsureWeight: "You were not sure about the weight, so we assumed 5 to 15 kg.",
+    heavyNote: "This is heavy. Please ask a staff member to confirm before you buy.",
+    shelfLine: "Find it at the dowel shelf.",
+    products: {
+      gk_plastic: { name: "Plasterboard dowel (plastic)", why: "Your wall is hollow behind. This dowel spreads the load behind the board.", pack: ["\"Gipskarton\" or \"plasterboard\"", "Load rating for at least your weight"], alt: "Metal cavity dowel" },
+      gk_metal: { name: "Metal cavity dowel", why: "Your wall is hollow behind and the item is heavier. Metal holds more than plastic in plasterboard.", pack: ["\"Hohlraumdübel\" or \"cavity\"", "\"Metall\" and a load rating for your weight"], alt: "Plasterboard dowel (plastic) for lighter items, or ask staff" },
+      exp6: { name: "Expansion dowel, 6 mm", why: "Your wall is solid and the item is light. A 6 mm dowel is enough.", pack: ["\"Spreizdübel\" or \"expansion\"", "Diameter 6 mm"], alt: "Universal dowel, 6 mm" },
+      exp8: { name: "Expansion dowel, 8 mm", why: "Your wall is solid and the item is medium heavy. An 8 mm dowel holds more.", pack: ["\"Spreizdübel\" or \"expansion\"", "Diameter 8 mm"], alt: "Universal dowel, 8 mm" },
+      exp10: { name: "Expansion dowel, 10 mm", why: "Your wall is solid and the item is heavy. Use the largest common size.", pack: ["\"Spreizdübel\" or \"expansion\"", "Diameter 10 mm and a high load rating"], alt: "Universal dowel, 10 mm, or ask staff" },
+      universal: { name: "Universal dowel", why: "It works in both solid and hollow walls.", pack: ["\"Universaldübel\" or \"universal\"", "Suitable for \"Voll- und Hohlbaustoffe\""], alt: "Ask staff for a second option" }
+    },
+    need: {
+      screws: "Screws that fit the dowel (check if they are in the pack)",
+      driver: "A screwdriver",
+      bit: (d) => `A drill bit for stone, ${d}`,
+      drill: "A drill (hammer drill for concrete)",
+      level: "A pencil and a spirit level, to mark the spot"
+    },
+    askPlaceholder: "For example: 5 kg mirror on plasterboard",
+    askSend: "Ask",
+    askBack: "Back to questions",
+    mic: "Speak",
+    micOn: "Listening. Tap again to stop.",
+    micNo: "Voice does not work in this browser. Please type your question.",
+    micDenied: "The microphone is not available. Please type your question.",
+    askHint: "Tap the microphone and say what you need, or type it.",
+    noMatch: "I could not match your question. Would you like to call a staff member?",
+    youAsked: "You asked",
+    answer: "Answer",
+    staffTitle: "Call a staff member to this shelf",
+    staffLead: "We send the shelf and your answers, so the employee already knows what you need.",
+    staffNone: "No answers yet",
+    staffSend: "Send request (demo)",
+    staffCancel: "Cancel",
+    staffDemo: "Demo only. Nobody was notified. In the store, the nearest employee would get this on their tablet.",
+    staffClose: "Close",
+    notesTitle: "Test notes",
+    notesLead: "For the team only. Shows what the last participant did.",
+    notesEmpty: "Nothing recorded yet.",
+    notesClear: "Clear notes",
+    notesBack: "Back to guide",
+    draft: "Draft content: recommendations are checked by an OBI employee before the test.",
+    /* voice assistant */
+    speakOn: "Read answers aloud: on",
+    speakOff: "Read answers aloud: off",
+    repeat: "Read again",
+    showRec: "Show full recommendation",
+    feedback: "Give feedback (2 minutes)",
+    recIntro: "I recommend:",
+    recMore: "Tap below to see what else you need.",
+    askWall: "What kind of wall is it? Plasterboard, which sounds hollow when you knock, or brick or concrete, which sounds dull?",
+    askWeight: "And how heavy is it, roughly? Up to 5 kilos, 5 to 15, or more than 15?",
+    askBoth: "Happy to help. What kind of wall is it, plasterboard or brick or concrete? And roughly how heavy is the item?",
+    sorry: "Sorry, I didn't get that."
+  },
+  de: {
+    badge: "Studentischer Prototyp, Gruppe 3, FH Aachen. Kein offizielles OBI-Angebot.",
+    startTitle: "Unsicher, welchen Dübel Sie nehmen sollen?",
+    startLead: "Beantworten Sie zwei kurze Fragen und erhalten Sie eine Empfehlung. Ohne App, ohne Anmeldung.",
+    start: "Kurze Fragen starten",
+    askTitle: "Oder in eigenen Worten fragen",
+    askLead: "Sagen oder schreiben Sie, was Sie aufhängen möchten und wo.",
+    dockAsk: "In eigenen Worten",
+    dockStaff: "Mitarbeiter rufen",
+    q1: "Was für eine Wand ist es?",
+    q2: "Wie schwer ist das, was Sie aufhängen möchten?",
+    step: (n) => `Frage ${n} von 2`,
+    wall: {
+      plaster: ["Gipskarton", "Hohl dahinter. Klingt beim Klopfen leer."],
+      solid: ["Ziegel oder Beton", "Massiv. Klingt beim Klopfen dumpf."],
+      unsure: ["Ich weiß es nicht", ""]
+    },
+    weight: {
+      light: ["Leicht, bis 5 kg", "Bild, kleiner Spiegel, Uhr"],
+      medium: ["Mittel, 5 bis 15 kg", "Regal, großer Spiegel, kleiner Schrank"],
+      heavy: ["Schwer, über 15 kg", "Hängeschrank, TV-Halterung, schweres Regal"],
+      unsure: ["Ich weiß es nicht", ""]
+    },
+    wallShort: { plaster: "Gipskarton", solid: "Ziegel oder Beton", unsure: "Wand: unsicher" },
+    weightShort: { light: "Bis 5 kg", medium: "5 bis 15 kg", heavy: "Über 15 kg", unsure: "Gewicht: unsicher" },
+    tipWallTitle: "So finden Sie es heraus",
+    tipWall: "Klopfen Sie an die Wand. Ein hohler, trommelnder Klang bedeutet Gipskarton. Ein dumpfer, fester Klang bedeutet Ziegel oder Beton. Lässt sich eine Reißzwecke leicht eindrücken, ist es auch Gipskarton. Wählen Sie jetzt noch einmal.",
+    tipWeightTitle: "So finden Sie es heraus",
+    tipWeight: "Schauen Sie auf das Etikett oder den Karton, oder wiegen Sie es auf einer Personenwaage. Wenn Sie es nicht wissen, wählen Sie \"Mittel\": dann empfehlen wir eine sichere Lösung. Wählen Sie jetzt noch einmal.",
+    back: "Zurück",
+    recTitle: "Wir empfehlen",
+    why: "Warum",
+    packTitle: "Darauf achten Sie auf der Packung",
+    needTitle: "Sie brauchen außerdem",
+    altTitle: "Falls er ausverkauft ist",
+    yourAnswers: "Ihre Antworten",
+    change: "Antworten ändern",
+    restart: "Von vorn beginnen",
+    unsureWall: "Sie waren sich bei der Wand nicht sicher. Deshalb empfehlen wir einen Dübel für massive und hohle Wände.",
+    unsureWeight: "Sie waren sich beim Gewicht nicht sicher. Wir sind von 5 bis 15 kg ausgegangen.",
+    heavyNote: "Das ist schwer. Bitte lassen Sie sich vor dem Kauf von einem Mitarbeiter bestätigen.",
+    shelfLine: "Sie finden ihn im Dübelregal.",
+    products: {
+      gk_plastic: { name: "Gipskartondübel (Kunststoff)", why: "Ihre Wand ist hinter der Platte hohl. Dieser Dübel verteilt die Last hinter der Platte.", pack: ["\"Gipskarton\"", "Tragkraft mindestens für Ihr Gewicht"], alt: "Metall-Hohlraumdübel" },
+      gk_metal: { name: "Metall-Hohlraumdübel", why: "Ihre Wand ist hohl und das Teil ist schwerer. Metall hält in Gipskarton mehr als Kunststoff.", pack: ["\"Hohlraumdübel\"", "\"Metall\" und Tragkraft für Ihr Gewicht"], alt: "Gipskartondübel (Kunststoff) für leichtere Teile, oder Mitarbeiter fragen" },
+      exp6: { name: "Spreizdübel, 6 mm", why: "Ihre Wand ist massiv und das Teil ist leicht. Ein 6-mm-Dübel genügt.", pack: ["\"Spreizdübel\"", "Durchmesser 6 mm"], alt: "Universaldübel, 6 mm" },
+      exp8: { name: "Spreizdübel, 8 mm", why: "Ihre Wand ist massiv und das Teil ist mittelschwer. Ein 8-mm-Dübel hält mehr.", pack: ["\"Spreizdübel\"", "Durchmesser 8 mm"], alt: "Universaldübel, 8 mm" },
+      exp10: { name: "Spreizdübel, 10 mm", why: "Ihre Wand ist massiv und das Teil ist schwer. Nehmen Sie die größte gängige Größe.", pack: ["\"Spreizdübel\"", "Durchmesser 10 mm und hohe Tragkraft"], alt: "Universaldübel, 10 mm, oder Mitarbeiter fragen" },
+      universal: { name: "Universaldübel", why: "Er funktioniert in massiven und in hohlen Wänden.", pack: ["\"Universaldübel\"", "Geeignet für \"Voll- und Hohlbaustoffe\""], alt: "Mitarbeiter nach einer zweiten Option fragen" }
+    },
+    need: {
+      screws: "Schrauben, die zum Dübel passen (prüfen Sie, ob sie in der Packung sind)",
+      driver: "Einen Schraubendreher",
+      bit: (d) => `Einen Steinbohrer, ${d}`,
+      drill: "Eine Bohrmaschine (Schlagbohrmaschine für Beton)",
+      level: "Einen Bleistift und eine Wasserwaage zum Anzeichnen"
+    },
+    askPlaceholder: "Zum Beispiel: 5-kg-Spiegel an Gipskartonwand",
+    askSend: "Fragen",
+    askBack: "Zurück zu den Fragen",
+    mic: "Sprechen",
+    micOn: "Ich höre zu. Tippen Sie noch einmal zum Beenden.",
+    micNo: "Sprache funktioniert in diesem Browser nicht. Bitte schreiben Sie Ihre Frage.",
+    micDenied: "Das Mikrofon ist nicht verfügbar. Bitte schreiben Sie Ihre Frage.",
+    askHint: "Tippen Sie auf das Mikrofon und sagen Sie, was Sie brauchen, oder schreiben Sie es.",
+    noMatch: "Ich konnte Ihre Frage nicht zuordnen. Möchten Sie einen Mitarbeiter rufen?",
+    youAsked: "Ihre Frage",
+    answer: "Antwort",
+    staffTitle: "Mitarbeiter ans Regal rufen",
+    staffLead: "Wir senden Regal und Ihre Antworten, damit der Mitarbeiter schon weiß, was Sie brauchen.",
+    staffNone: "Noch keine Antworten",
+    staffSend: "Anfrage senden (Demo)",
+    staffCancel: "Abbrechen",
+    staffDemo: "Nur eine Demo. Niemand wurde benachrichtigt. Im Markt bekäme der nächste Mitarbeiter dies auf seinem Tablet.",
+    staffClose: "Schließen",
+    notesTitle: "Testnotizen",
+    notesLead: "Nur für das Team. Zeigt, was der letzte Teilnehmer gemacht hat.",
+    notesEmpty: "Noch nichts aufgezeichnet.",
+    notesClear: "Notizen löschen",
+    notesBack: "Zurück zum Guide",
+    draft: "Entwurf: Die Empfehlungen werden vor dem Test von einem OBI-Mitarbeiter geprüft.",
+    /* voice assistant */
+    speakOn: "Antworten vorlesen: an",
+    speakOff: "Antworten vorlesen: aus",
+    repeat: "Nochmal vorlesen",
+    showRec: "Ganze Empfehlung anzeigen",
+    feedback: "Feedback geben (2 Minuten)",
+    recIntro: "Ich empfehle:",
+    recMore: "Tippen Sie unten, um zu sehen, was Sie noch brauchen.",
+    askWall: "Was für eine Wand ist es? Gipskarton, der beim Klopfen hohl klingt, oder Ziegel bzw. Beton, der dumpf klingt?",
+    askWeight: "Und wie schwer ist es ungefähr? Bis 5 Kilo, 5 bis 15 oder mehr als 15?",
+    askBoth: "Gerne. Was für eine Wand ist es, Gipskarton oder Ziegel bzw. Beton? Und wie schwer ist das Teil ungefähr?",
+    sorry: "Entschuldigung, das habe ich nicht verstanden."
+  }
+};
+
+/* ============================================================
+   VOICE ASSISTANT ("Ask in my words"), built by Nala & Ami.
+   How it answers, in this order:
+   1. Special cases (staff wanted, tiles, ceiling, cables, aerated concrete ...): fixed answer from FAQ.
+   2. Wall + weight found in the sentence ("5 kg mirror on plasterboard"):
+      uses the SAME recommend() logic as the quick questions, so both always agree.
+   3. Only one of them found: asks a follow-up question and remembers the first answer.
+   4. Otherwise: best FAQ match. 5. Nothing: offers "Call staff".
+   Answers are read aloud (browser speech synthesis); speech input uses the browser's speech recognition.
+   Keywords are written lowercase, umlauts as ae/oe/ue/ss.
+   ============================================================ */
+
+/* FAQ: k = keyword groups; every group must match (any word in a group counts).
+   pri = wins even if wall + weight are in the sentence. gen = generic "which dowel" question,
+   so a follow-up question is better. low = only used if nothing else matches. act = button under the answer. */
+const FAQ = [
+  // --- people, help, small talk
+  { id: "staff", pri: 1, act: "staff", k: [["mitarbeiter", "verkaeufer", "berater", "beratung", "staff", "employee", "human", "echte person", "real person", "jemanden", "someone", "somebody", "personal"]],
+    en: "Of course. Tap \"Call staff\" and an employee will come to this shelf.",
+    de: "Gerne. Tippen Sie auf \"Mitarbeiter rufen\", dann kommt jemand an dieses Regal." },
+  { id: "who", pri: 1, k: [["wer bist", "who are you", "was bist", "what are you", "ist das obi", "is this obi", "roboter", "robot", "chatgpt", "ki", "ai", "kuenstliche intelligenz", "artificial intelligence"]],
+    en: "I'm a student prototype from FH Aachen that is being tested at this shelf. I answer questions about dowels. For anything important, please ask a staff member.",
+    de: "Ich bin ein studentischer Prototyp der FH Aachen, der an diesem Regal getestet wird. Ich beantworte Fragen zu Dübeln. Bei wichtigen Dingen fragen Sie bitte einen Mitarbeiter." },
+  { id: "language", k: [["deutsch", "german", "englisch", "english", "sprache", "language", "sprechen sie", "do you speak"]],
+    en: "You can switch the language at the top of the page: EN or DE.",
+    de: "Sie können die Sprache oben auf der Seite umstellen: EN oder DE." },
+  { id: "hello", low: 1, k: [["hallo", "hello", "hi", "hey", "guten tag", "moin", "servus", "good morning", "guten morgen"]],
+    en: "Hello! Tell me what you want to hang and on which wall, for example: a 5 kilo mirror on plasterboard.",
+    de: "Hallo! Sagen Sie mir, was Sie aufhängen möchten und an welcher Wand, zum Beispiel: ein 5-Kilo-Spiegel an Gipskarton." },
+  { id: "thanks", low: 1, k: [["danke", "thank", "thanks", "merci", "super", "perfekt", "perfect", "great"]],
+    en: "You're welcome! Good luck with your project.",
+    de: "Gern geschehen! Viel Erfolg bei Ihrem Projekt." },
+
+  // --- wall types and special walls
+  { id: "wall_find", k: [["wand", "wall"], ["welche", "which", "what kind", "was fuer", "erkennen", "herausfinden", "find out", "tell", "weiss nicht", "dont know", "not sure", "unsicher", "keine ahnung", "no idea", "pruefen", "check"]],
+    en: "Knock on the wall. A hollow, drumming sound means plasterboard. A dull, solid sound means brick or concrete. If a thumbtack goes in easily, it's plasterboard too.",
+    de: "Klopfen Sie an die Wand. Ein hohler, trommelnder Klang bedeutet Gipskarton. Ein dumpfer, fester Klang bedeutet Ziegel oder Beton. Geht eine Reißzwecke leicht hinein, ist es auch Gipskarton." },
+  { id: "dust", k: [["staub", "dust", "bohrmehl"], ["farbe", "color", "colour", "rot", "red", "grau", "grey", "gray", "white", "weisser", "weisses"]],
+    en: "The drilling dust tells you the wall: red or orange means brick, grey and hard to drill means concrete, white and very soft means gypsum or aerated concrete.",
+    de: "Der Bohrstaub verrät die Wand: rot oder orange bedeutet Ziegel, grau und schwer zu bohren bedeutet Beton, weiß und sehr weich bedeutet Gips oder Porenbeton." },
+  { id: "oldbuilding", pri: 1, k: [["altbau", "old building", "old house", "altes haus", "old flat", "old apartment", "lehm", "clay wall"]],
+    en: "Old buildings often have brick walls with thick or crumbly plaster. Drill a small test hole and look at the dust. Use long universal dowels so they reach past the plaster. If the wall crumbles, please ask a staff member.",
+    de: "Im Altbau sind die Wände oft aus Ziegel mit dickem oder bröseligem Putz. Bohren Sie ein kleines Probeloch und schauen Sie auf den Staub. Nehmen Sie lange Universaldübel, damit sie bis hinter den Putz reichen. Wenn die Wand bröselt, fragen Sie bitte einen Mitarbeiter." },
+  { id: "aerated", pri: 1, k: [["porenbeton", "ytong", "gasbeton", "gas beton", "aerated", "aircrete"]],
+    en: "Aerated concrete, for example Ytong, is soft. Use special aerated concrete dowels, called \"Porenbetondübel\", or long universal dowels, and drill without the hammer function.",
+    de: "Porenbeton, zum Beispiel Ytong, ist weich. Nehmen Sie spezielle Porenbetondübel oder lange Universaldübel und bohren Sie ohne Schlagfunktion." },
+  { id: "hollowbrick", pri: 1, k: [["lochziegel", "hochlochziegel", "hohlziegel", "hohlblock", "hollow brick", "hollow block"]],
+    en: "In hollow bricks use a long universal dowel or one marked for hollow bricks, and drill without hammer so the thin inner walls of the brick don't break.",
+    de: "In Lochziegeln nehmen Sie einen langen Universaldübel oder einen Dübel für Lochsteine und bohren ohne Schlag, damit die dünnen Stege im Ziegel nicht brechen." },
+  { id: "tiles", pri: 1, k: [["fliese", "fliesen", "kachel", "tile", "tiles", "tiled"]],
+    en: "Put some tape on the spot and drill through the tile with a tile or glass drill bit, without hammer. Choose the dowel for the wall behind the tile and push it a few millimetres deeper than the tile, so the tile doesn't crack.",
+    de: "Kleben Sie etwas Klebeband auf die Stelle und bohren Sie mit einem Fliesen- oder Glasbohrer ohne Schlag durch die Fliese. Wählen Sie den Dübel für die Wand hinter der Fliese und schieben Sie ihn ein paar Millimeter tiefer als die Fliese, damit sie nicht springt." },
+  { id: "wood", pri: 1, k: [["holz", "wood", "wooden", "holzbalken", "balken", "beam", "osb", "spanplatte", "chipboard"]],
+    en: "In wood you don't need a dowel. Use wood screws directly. Pre-drill a small hole so the wood doesn't split.",
+    de: "In Holz brauchen Sie keinen Dübel. Nehmen Sie direkt Holzschrauben. Bohren Sie ein kleines Loch vor, damit das Holz nicht reißt." },
+  { id: "stud", pri: 1, k: [["staender", "staenderwerk", "stud", "studs", "metallprofil", "metal profile", "unterkonstruktion"]],
+    en: "If you find a stud behind the plasterboard, screw into it. That holds much more than a cavity dowel. Wooden stud: wood screw. Metal stud: sheet metal screw.",
+    de: "Wenn Sie hinter dem Gipskarton einen Ständer finden, schrauben Sie dort hinein. Das hält viel mehr als ein Hohlraumdübel. Holzständer: Holzschraube. Metallständer: Blechschraube." },
+  { id: "insulation", pri: 1, act: "staff", k: [["daemmung", "gedaemmt", "daemmplatte", "wdvs", "insulation", "insulated", "fassade", "facade"]],
+    en: "Walls with insulation need special mounting systems. Please ask a staff member.",
+    de: "Gedämmte Wände brauchen spezielle Befestigungssysteme. Bitte fragen Sie einen Mitarbeiter." },
+  { id: "outdoor", pri: 1, k: [["aussen", "draussen", "outside", "outdoor", "balkon", "balcony", "garten", "garden", "terrasse", "terrace"]],
+    en: "Outdoors, use stainless steel screws, called \"Edelstahl\", and a dowel that is approved for outdoor use. If the wall is insulated, please ask staff.",
+    de: "Draußen nehmen Sie Edelstahlschrauben und einen Dübel, der für außen geeignet ist. Wenn die Wand gedämmt ist, fragen Sie bitte einen Mitarbeiter." },
+  { id: "ceiling", pri: 1, k: [["decke", "ceiling", "zimmerdecke"]],
+    en: "Things hanging from the ceiling pull straight down on the dowel. Concrete ceiling: expansion dowel or ceiling hook anchor. Plasterboard ceiling: spring toggle dowel, only for light items. For lamps, switch off the power first. For heavy things please ask staff.",
+    de: "Was an der Decke hängt, zieht direkt am Dübel. Betondecke: Spreizdübel oder Deckenhaken-Anker. Gipskartondecke: Kippdübel, nur für leichte Teile. Bei Lampen zuerst die Sicherung ausschalten. Bei schweren Dingen fragen Sie bitte einen Mitarbeiter." },
+
+  // --- special loads: staff
+  { id: "dynamic", pri: 1, boost: 50, act: "staff", k: [["haengematte", "hammock", "boxsack", "punching bag", "boxing bag", "schaukel", "swing", "klimmzug", "pull up", "pullup", "turnstange"]],
+    en: "That load moves and pulls hard, so normal dowels are not enough. Please ask a staff member for a heavy-duty anchor.",
+    de: "Diese Last bewegt sich und zieht stark, normale Dübel reichen da nicht. Bitte fragen Sie einen Mitarbeiter nach einem Schwerlastanker." },
+  { id: "heavyduty", pri: 1, act: "staff", k: [["schwerlast", "heavy duty", "heavyduty", "injektion", "verbundmoertel", "chemical anchor", "chemischer", "chemische", "anker", "anchor bolt"]],
+    en: "Heavy-duty and chemical anchors are for very heavy loads like railings or boilers. They depend a lot on the wall, so please ask a staff member.",
+    de: "Schwerlast- und Injektionsanker sind für sehr schwere Lasten wie Geländer oder Boiler. Sie hängen stark von der Wand ab, bitte fragen Sie einen Mitarbeiter." },
+  { id: "sanitary", pri: 1, act: "staff", k: [["boiler", "durchlauferhitzer", "warmwasser", "water heater", "heizkoerper", "radiator", "waschbecken", "sink", "wc", "toilette", "toilet"]],
+    en: "These are heavy and safety-relevant, and usually come with their own mounting set. Please ask a staff member.",
+    de: "Das ist schwer und sicherheitsrelevant, meist ist ein eigenes Befestigungsset dabei. Bitte fragen Sie einen Mitarbeiter." },
+
+  // --- dowel types
+  { id: "expansion", k: [["spreizduebel", "spreiz", "expansion"]],
+    en: "An expansion dowel, or \"Spreizdübel\", is the standard dowel for solid walls like brick or concrete. When you turn the screw in, it spreads and presses into the hole. 6 millimetres for light, 8 for medium, 10 for heavy items.",
+    de: "Ein Spreizdübel ist der Standarddübel für massive Wände wie Ziegel oder Beton. Beim Eindrehen der Schraube spreizt er sich und presst sich ins Loch. 6 Millimeter für leichte, 8 für mittlere, 10 für schwere Teile." },
+  { id: "universal", k: [["universal"]],
+    en: "A universal dowel works in solid and in hollow walls. In hollow walls it knots behind the board. It's a good choice if you are not sure about the wall. Check the load rating on the pack.",
+    de: "Ein Universaldübel funktioniert in massiven und in hohlen Wänden. In hohlen Wänden verknotet er sich hinter der Platte. Gut, wenn Sie sich bei der Wand nicht sicher sind. Achten Sie auf die Tragkraft auf der Packung." },
+  { id: "gkdowel", k: [["gipskartonduebel", "gipskarton duebel", "gk duebel", "gkduebel", "plasterboard dowel", "plasterboard anchor", "drywall anchor", "drywall dowel", "rigipsduebel", "rigips duebel"]],
+    en: "Plasterboard dowels are for hollow walls made of gypsum board. Plastic screw-in dowels hold light items, metal cavity dowels hold more. Always check the load rating per dowel on the pack.",
+    de: "Gipskartondübel sind für hohle Wände aus Gipskarton. Kunststoff-Schraubdübel halten leichte Teile, Metall-Hohlraumdübel halten mehr. Achten Sie immer auf die Tragkraft pro Dübel auf der Packung." },
+  { id: "cavity", k: [["hohlraum", "cavity", "molly"]],
+    en: "A metal cavity dowel, or \"Hohlraumdübel\", opens up behind the board like a small anchor and holds more than plastic. Drill a hole of the size printed on the pack. Some need a setting tool, called \"Montagezange\". Check the pack.",
+    de: "Ein Metall-Hohlraumdübel spreizt sich hinter der Platte wie ein kleiner Anker auf und hält mehr als Kunststoff. Bohren Sie ein Loch in der Größe, die auf der Packung steht. Manche brauchen eine Montagezange, schauen Sie auf die Packung." },
+  { id: "toggle", k: [["kippduebel", "kipp", "toggle", "federklapp", "klappduebel", "butterfly"]],
+    en: "A spring toggle dowel, or \"Kippdübel\", folds open behind the board. It's good for hollow ceilings and heavier items on hollow walls. The hole needs to be quite large; check the pack.",
+    de: "Ein Kippdübel klappt hinter der Platte auf. Er ist gut für hohle Decken und schwerere Teile an hohlen Wänden. Das Loch muss recht groß sein, schauen Sie auf die Packung." },
+  { id: "frame", k: [["rahmenduebel", "rahmen duebel", "frame dowel", "frame anchor", "fensterrahmen", "tuerrahmen", "door frame", "window frame", "zarge"]],
+    en: "A frame dowel, or \"Rahmendübel\", is long and goes through the part you mount straight into the wall, for example door frames, window frames or rails. Good for heavy items on solid walls.",
+    de: "Ein Rahmendübel ist lang und geht durch das Anbauteil direkt in die Wand, zum Beispiel bei Türzargen, Fensterrahmen oder Schienen. Gut für schwere Teile an massiven Wänden." },
+  { id: "plasticmetal", k: [["kunststoff", "plastik", "plastic", "nylon"], ["metall", "metal", "stahl", "steel", "unterschied", "difference", "besser", "better"]],
+    en: "Plastic dowels are standard in solid walls and for light items in plasterboard. Metal cavity dowels hold more in plasterboard and are better for heavier items.",
+    de: "Kunststoffdübel sind Standard in massiven Wänden und für leichte Teile in Gipskarton. Metall-Hohlraumdübel halten in Gipskarton mehr und sind besser für schwerere Teile." },
+  { id: "brand", k: [["marke", "brand", "fischer", "tox", "welche firma", "which company", "hersteller", "manufacturer"]],
+    en: "The brand matters less than the right type for your wall and a load rating on the pack that is above your weight.",
+    de: "Die Marke ist weniger wichtig als der richtige Typ für Ihre Wand und eine Tragkraft auf der Packung, die über Ihrem Gewicht liegt." },
+  { id: "needdowel", gen: 1, k: [["ueberhaupt", "at all", "even need", "really need", "wirklich", "noetig", "necessary", "brauche ich einen", "do i need a dowel", "do i need an anchor"], ["duebel", "dowel", "anchor"]],
+    en: "In brick, concrete and plasterboard: yes, a screw alone won't hold. In wood you don't need one. Tell me your wall and the weight, and I'll pick one for you.",
+    de: "In Ziegel, Beton und Gipskarton: ja, eine Schraube allein hält nicht. In Holz brauchen Sie keinen. Nennen Sie mir Wand und Gewicht, dann suche ich einen aus." },
+  { id: "whichdowel", gen: 1, k: [["welche", "welchen", "which", "what", "was fuer", "empfehlen", "recommend", "best"], ["duebel", "dowel", "anchor"]],
+    en: "Happy to help. What kind of wall is it, plasterboard or brick or concrete? And roughly how heavy is the item?",
+    de: "Gerne. Was für eine Wand ist es, Gipskarton oder Ziegel bzw. Beton? Und wie schwer ist das Teil ungefähr?" },
+
+  // --- sizes, screws, drilling
+  { id: "size", gen: 1, k: [["groesse", "size", "durchmesser", "diameter", "wie gross", "how big", "wie dick", "how thick", "millimeter"]],
+    en: "Rule of thumb for solid walls: 6 millimetres for light items up to 5 kilos, 8 for 5 to 15 kilos, 10 for more than 15 kilos. For plasterboard, choose by the load rating on the pack. Tell me the wall and the weight and I'll pick one.",
+    de: "Faustregel für massive Wände: 6 Millimeter für leichte Teile bis 5 Kilo, 8 für 5 bis 15 Kilo, 10 für mehr als 15 Kilo. Bei Gipskarton entscheidet die Tragkraft auf der Packung. Nennen Sie mir Wand und Gewicht, dann suche ich einen aus." },
+  { id: "screwsize", k: [["schraube", "schrauben", "screw", "screws"], ["groesse", "size", "dick", "thick", "durchmesser", "diameter", "lang", "long", "laenge", "length", "passt", "passen", "fit", "fits"]],
+    en: "The screw must fit the dowel. 6 millimetre dowel: 4 to 5 millimetre screw. 8 millimetre dowel: 5 to 6. 10 millimetre dowel: 6 to 8. Length: dowel length plus the thickness of your item plus one screw diameter. The exact range is printed on the dowel pack.",
+    de: "Die Schraube muss zum Dübel passen. 6-Millimeter-Dübel: 4 bis 5 Millimeter Schraube. 8-Millimeter-Dübel: 5 bis 6. 10-Millimeter-Dübel: 6 bis 8. Länge: Dübellänge plus Dicke des Teils plus einmal Schraubendurchmesser. Der genaue Bereich steht auf der Dübelpackung." },
+  { id: "screwsincl", k: [["schraube", "schrauben", "screw", "screws"], ["dabei", "included", "inklusive", "enthalten", "in the pack", "packung", "come with", "mitgeliefert"]],
+    en: "Some dowel packs come with screws, others don't. Check the pack. If not, buy screws that fit the dowel size printed on it.",
+    de: "Manche Dübelpackungen haben Schrauben dabei, andere nicht. Schauen Sie auf die Packung. Wenn nicht, kaufen Sie Schrauben passend zur Dübelgröße, die darauf steht." },
+  { id: "screws", k: [["schraube", "schrauben", "screw", "screws"]],
+    en: "Screws must fit the dowel. Check the pack: some dowels come with screws, others don't. The right screw size is printed on the dowel pack.",
+    de: "Die Schrauben müssen zum Dübel passen. Schauen Sie auf die Packung: Manche Dübel haben Schrauben dabei, andere nicht. Die passende Schraubengröße steht auf der Dübelpackung." },
+  { id: "bitsize", k: [["bohrer", "drill bit", "bit", "bohrergroesse"], ["groesse", "size", "mm", "millimeter", "durchmesser", "diameter", "welche", "which", "dick", "thick", "what size"]],
+    en: "Use a drill bit with the same diameter as the dowel: 6 millimetre dowel, 6 millimetre bit. For cavity and toggle dowels, the hole size is printed on the pack.",
+    de: "Nehmen Sie einen Bohrer mit dem gleichen Durchmesser wie der Dübel: 6-Millimeter-Dübel, 6-Millimeter-Bohrer. Bei Hohlraum- und Kippdübeln steht die Lochgröße auf der Packung." },
+  { id: "bittype", k: [["bohrer", "drill bit", "bit"], ["art", "typ", "type", "kind", "sorte", "stein", "steinbohrer", "holzbohrer", "fliesenbohrer", "metallbohrer", "concrete", "masonry", "wood", "metal"]],
+    en: "Brick and concrete: stone or masonry bit, for hammer drills often SDS-plus. Tiles: tile or glass bit. Wood: wood bit with a centre tip. Metal: HSS metal bit.",
+    de: "Ziegel und Beton: Steinbohrer, für Bohrhämmer oft SDS-plus. Fliesen: Fliesen- oder Glasbohrer. Holz: Holzbohrer mit Zentrierspitze. Metall: HSS-Metallbohrer." },
+  { id: "depth", k: [["tief", "tiefe", "deep", "depth"]],
+    en: "Drill about 1 centimetre deeper than the dowel is long, then clean out the dust, so the dowel sits flush with the wall.",
+    de: "Bohren Sie etwa 1 Zentimeter tiefer, als der Dübel lang ist, und entfernen Sie dann den Staub, damit der Dübel bündig mit der Wand sitzt." },
+  { id: "hammer", k: [["schlag", "schlagbohr", "bohrhammer", "hammer"]],
+    en: "Use the hammer function only in concrete and solid brick. Switch it off for hollow bricks, aerated concrete, tiles and plasterboard, otherwise the hole gets too big.",
+    de: "Die Schlagfunktion nur in Beton und Vollziegel benutzen. Bei Lochziegeln, Porenbeton, Fliesen und Gipskarton ausschalten, sonst wird das Loch zu groß." },
+  { id: "predrill", k: [["vorbohren", "pre drill", "predrill", "vorgebohrt"]],
+    en: "In plasterboard, plastic screw-in dowels often go in without pre-drilling. Cavity and toggle dowels need a hole of the size on the pack. In brick and concrete you always need to drill.",
+    de: "In Gipskarton lassen sich Kunststoff-Schraubdübel oft ohne Vorbohren eindrehen. Hohlraum- und Kippdübel brauchen ein Loch in der Größe auf der Packung. In Ziegel und Beton müssen Sie immer bohren." },
+  { id: "nodrill", pri: 1, k: [["ohne bohren", "ohne bohrmaschine", "ohne zu bohren", "without drilling", "without a drill", "without drill", "no drill", "keine bohrmaschine", "kleben", "kleber", "klebe", "glue", "adhesive", "no holes", "keine loecher", "nicht bohren", "dont want to drill", "cant drill"]],
+    en: "For light items you can use adhesive hooks or mounting tape. Check the maximum weight and that the surface is smooth and clean. For anything heavier you need to drill.",
+    de: "Für leichte Teile gehen Klebehaken oder Montageklebeband. Achten Sie auf das Maximalgewicht und eine glatte, saubere Fläche. Für alles Schwerere müssen Sie bohren." },
+  { id: "picturehook", k: [["bild", "bilder", "picture", "foto", "photo", "poster"], ["haken", "hook", "nagel", "nail", "ohne duebel", "without dowel", "without a dowel"]],
+    en: "Light pictures can hang on picture hooks with thin nails, no dowel needed. For heavier frames use a dowel.",
+    de: "Leichte Bilder können an Bilderhaken mit dünnen Nägeln hängen, ohne Dübel. Für schwerere Rahmen nehmen Sie einen Dübel." },
+  { id: "howmany", k: [["wie viele", "wieviele", "how many", "anzahl", "number of"], ["duebel", "dowel", "dowels", "anchor", "schraube", "screw", "loch", "loecher", "hole", "holes", "stueck"]],
+    en: "Use one dowel for every mounting hole of your item. Most items need at least two. For shelves, use every hole in the brackets.",
+    de: "Ein Dübel pro Befestigungsloch Ihres Teils. Die meisten Teile brauchen mindestens zwei. Bei Regalen jedes Loch in den Haltern nutzen." },
+  { id: "load", k: [["tragkraft", "traglast", "belastbar", "belastung", "=load", "haelt", "halten", "=hold", "=holds", "maximal", "wie viel kann", "how much can", "wie viel gewicht", "how much weight", "how much does it"]],
+    en: "The load rating is on the pack, usually per dowel and for a certain wall type. Choose a dowel rated above your item's weight with some margin, especially for shelves. Over 15 kilos on plasterboard, please ask staff.",
+    de: "Die Tragkraft steht auf der Packung, meist pro Dübel und für eine bestimmte Wandart. Wählen Sie einen Dübel mit mehr Tragkraft als Ihr Gewicht, mit etwas Reserve, besonders bei Regalen. Über 15 Kilo an Gipskarton fragen Sie bitte einen Mitarbeiter." },
+  { id: "install", gen: 1, k: [["wie", "how"], ["einsetzen", "montieren", "anbringen", "benutzen", "verwenden", "install", "use", "put in", "mount", "setzen", "befestigen", "fix", "aufhaengen", "=hang"]],
+    en: "Mark the spot with a pencil and spirit level. Drill with a bit the size of the dowel, about 1 centimetre deeper. Clean the hole. Push the dowel in until it's flush. Hold your item in place and turn the screw in.",
+    de: "Stelle mit Bleistift und Wasserwaage anzeichnen. Mit einem Bohrer in Dübelgröße etwa 1 Zentimeter tiefer bohren. Loch säubern. Dübel bündig einstecken. Teil anhalten und die Schraube eindrehen." },
+  { id: "clean", k: [["sauber", "saeubern", "clean", "ausblasen", "aussaugen", "blow out", "vacuum", "staubsauger"]],
+    en: "Blow out or vacuum the dust from the hole before you put the dowel in. Dust reduces the hold, especially in concrete.",
+    de: "Blasen oder saugen Sie den Staub aus dem Loch, bevor Sie den Dübel einsetzen. Staub verringert den Halt, besonders in Beton." },
+
+  // --- problems
+  { id: "spins", pri: 1, k: [["dreht", "durchdreht", "dreht sich", "spins", "spinning", "keeps turning", "loose", "locker", "wackelt", "wobbly", "haelt nicht", "doesnt hold", "not holding", "faellt raus", "falls out", "zu gross", "too big", "too large", "ausgerissen"]],
+    en: "Then the hole is too big or the wall crumbles. Use the next dowel size or a longer universal dowel. In crumbly walls, fill the hole with repair mortar and drill again once it has dried.",
+    de: "Dann ist das Loch zu groß oder die Wand bröselt. Nehmen Sie die nächste Dübelgröße oder einen längeren Universaldübel. In bröseligen Wänden das Loch mit Reparaturmörtel füllen und nach dem Trocknen neu bohren." },
+  { id: "rebar", pri: 1, k: [["bewehrung", "rebar", "armierung", "eisen in der wand", "metal in the wall", "hit metal", "hits metal", "geht nicht weiter", "kommt nicht weiter", "wont go", "doesnt go", "stuck", "steckt fest"]],
+    en: "If the drill stops in concrete, you probably hit steel reinforcement. Stop and move the hole a few centimetres. Never drill on if you suspect a pipe or cable.",
+    de: "Wenn der Bohrer im Beton nicht weiterkommt, haben Sie wahrscheinlich Bewehrungsstahl getroffen. Hören Sie auf und versetzen Sie das Loch um ein paar Zentimeter. Bohren Sie nie weiter, wenn Sie eine Leitung vermuten." },
+  { id: "remove", pri: 1, k: [["entfernen", "entferne", "entfernt", "rausmachen", "rausziehen", "herausziehen", "rausbekommen", "rausholen", "remove", "pull out", "take out", "get out"], ["duebel", "dowel", "anchor"]],
+    en: "Turn a screw a few turns into the dowel and pull it out with pliers. In plasterboard you can also push the dowel through into the cavity. Then fill the hole.",
+    de: "Drehen Sie eine Schraube ein paar Umdrehungen in den Dübel und ziehen Sie ihn mit einer Zange heraus. In Gipskarton können Sie ihn auch nach hinten durchdrücken. Danach das Loch füllen." },
+  { id: "rental", k: [["mietwohnung", "vermieter", "landlord", "rented", "rental flat", "rental apartment", "auszug", "ausziehen", "move out", "moving out", "loecher fuellen", "fill holes", "fill the hole", "loch fuellen", "zuspachteln"]],
+    en: "You can fill dowel holes with filler, called \"Spachtelmasse\". Let it dry, sand it smooth and paint over it. Check your rental contract for rules about drilling.",
+    de: "Dübellöcher können Sie mit Spachtelmasse füllen, trocknen lassen, glatt schleifen und überstreichen. Schauen Sie in Ihren Mietvertrag, ob es Regeln zum Bohren gibt." },
+
+  // --- safety
+  { id: "cables", pri: 1, k: [["kabel", "leitung", "leitungen", "stromleitung", "cable", "cables", "wire", "wires", "electric", "rohr", "rohre", "pipe", "pipes", "wasserleitung"]],
+    en: "Don't drill directly above, below or next to sockets and switches. Be careful near door and window frames, corners, and close to the ceiling and floor, where cables usually run. A cable detector, or \"Leitungssucher\", shows you where cables and pipes are.",
+    de: "Bohren Sie nicht direkt über, unter oder neben Steckdosen und Schaltern. Vorsicht neben Tür- und Fensterrahmen, in Ecken und nah an Decke und Boden, dort verlaufen meist Leitungen. Ein Leitungssucher zeigt Ihnen, wo Kabel und Rohre liegen." },
+  { id: "detector", k: [["leitungssucher", "ortungsgeraet", "detector", "finder", "scanner", "messgeraet"]],
+    en: "A cable and stud detector, or \"Ortungsgerät\", shows cables, pipes and studs in the wall before you drill. A staff member can show you where they are in this store.",
+    de: "Ein Ortungsgerät oder Leitungssucher zeigt Kabel, Rohre und Ständer in der Wand, bevor Sie bohren. Ein Mitarbeiter zeigt Ihnen, wo es die im Markt gibt." },
+  { id: "tipover", pri: 1, k: [["kippschutz", "umkippen", "umfallen", "kippsicherung", "anti tip", "tip over", "tipping", "falls over", "fall over", "kindersicherung"]],
+    en: "Tall furniture like bookcases and wardrobes should be fixed to the wall with an anti-tip kit, especially with children at home. Use the dowel for your wall type.",
+    de: "Hohe Möbel wie Bücherregale und Kleiderschränke sollten mit einem Kippschutz an der Wand befestigt werden, besonders mit Kindern im Haushalt. Nehmen Sie den Dübel für Ihre Wandart." },
+
+  // --- common items without wall/weight (otherwise the follow-up questions handle items)
+  { id: "curtain", k: [["gardine", "gardinen", "vorhang", "curtain", "gardinenstange", "curtain rod"]],
+    en: "Curtain rods are light to medium. In brick or concrete use 6 millimetre expansion dowels; above windows there is often a concrete lintel. On plasterboard use metal cavity dowels.",
+    de: "Gardinenstangen sind leicht bis mittel. In Ziegel oder Beton 6-Millimeter-Spreizdübel nehmen, über Fenstern ist oft ein Betonsturz. An Gipskarton Metall-Hohlraumdübel nehmen." },
+  { id: "bathroom", k: [["badezimmer", "bathroom", "handtuch", "towel", "dusche", "shower", "spiegelschrank"]],
+    en: "Bathroom walls are often tiled, so drill the tile without hammer and with a tile bit. Use stainless steel screws so nothing rusts, and don't drill straight above or below taps, where pipes run.",
+    de: "Badwände sind oft gefliest: die Fliese ohne Schlag mit einem Fliesenbohrer anbohren. Nehmen Sie Edelstahlschrauben, damit nichts rostet, und bohren Sie nicht direkt über oder unter Armaturen, dort verlaufen Rohre." },
+  { id: "lamp", pri: 1, k: [["lampe", "lamp", "leuchte", "kronleuchter", "chandelier", "light fixture", "deckenlampe"]],
+    en: "Switch off the power at the fuse box first. Lamps usually come with screws and dowels; check they suit your wall or ceiling. For heavy lamps please ask staff.",
+    de: "Schalten Sie zuerst die Sicherung aus. Lampen haben meist Schrauben und Dübel dabei; prüfen Sie, ob sie zu Ihrer Wand oder Decke passen. Bei schweren Lampen fragen Sie bitte einen Mitarbeiter." },
+  { id: "weightunknown", pri: 1, k: [["gewicht", "weight", "wiegt", "weighs"], ["weiss nicht", "dont know", "not sure", "unsicher", "keine ahnung", "no idea", "wie finde", "how do i find", "herausfinden", "find out"]],
+    en: "Check the label or the box, or weigh it on a bathroom scale. If you still don't know, plan for 5 to 15 kilos, that is the safe option.",
+    de: "Schauen Sie auf das Etikett oder den Karton, oder wiegen Sie es auf einer Personenwaage. Wenn Sie es nicht wissen, rechnen Sie mit 5 bis 15 Kilo, das ist die sichere Wahl." },
+
+  // --- store
+  { id: "price", k: [["preis", "kostet", "kosten", "price", "cost", "costs", "teuer", "expensive", "cheap", "billig", "guenstig"]],
+    en: "The price is on the shelf label below each product.",
+    de: "Der Preis steht auf dem Regaletikett unter jedem Produkt." },
+  { id: "where_dowel", k: [["wo", "where", "finde", "find"], ["duebel", "dowel", "dowels", "anchor"]],
+    en: () => "The dowels are right here at this shelf." + (CONFIG.aisle.dowels ? " " + CONFIG.aisle.dowels + "." : ""),
+    de: () => "Die Dübel sind genau hier an diesem Regal." + (CONFIG.aisle.dowels ? " " + CONFIG.aisle.dowels + "." : "") },
+  { id: "where_other", act: "staff", k: [["wo", "where", "finde ich"], ["schraube", "schrauben", "screw", "screws", "bohrer", "drill", "werkzeug", "tool", "tools", "bohrmaschine", "wasserwaage", "spirit level", "spachtel", "filler", "zange", "pliers"]],
+    en: () => CONFIG.aisle.screws ? "Screws are in " + CONFIG.aisle.screws + ". For other tools please ask a staff member." : "Please ask a staff member, they can show you where it is.",
+    de: () => CONFIG.aisle.screws ? "Schrauben finden Sie in " + CONFIG.aisle.screws + ". Für anderes Werkzeug fragen Sie bitte einen Mitarbeiter." : "Bitte fragen Sie einen Mitarbeiter, er zeigt Ihnen, wo es ist." },
+  { id: "rent", act: "staff", k: [["leihen", "ausleihen", "mieten", "verleih", "borrow", "rent a", "to rent", "hire"]],
+    en: "Please ask a staff member whether this store rents out tools such as drills.",
+    de: "Bitte fragen Sie einen Mitarbeiter, ob dieser Markt Werkzeug wie Bohrmaschinen verleiht." }
+];
+
+/* Words that tell us the wall type or the weight inside a free sentence. */
+const WALL_WORDS = {
+  plaster: ["gipskarton", "gips", "rigips", "trockenbau", "leichtbau", "hohlwand", "hohl", "plasterboard", "plaster board", "plaster", "drywall", "gypsum", "hollow", "klingt leer", "sounds empty"],
+  solid: ["ziegel", "backstein", "beton", "mauerwerk", "kalksandstein", "massiv", "brick", "concrete", "masonry", "solid", "dumpf", "dull", "stone wall", "steinwand"]
+};
+const ITEMS = [ // d = default weight class if the person names the item but no weight
+  { w: ["bild", "bilder", "bilderrahmen", "picture", "pictures", "foto", "photo", "poster", "uhr", "clock", "schluesselbrett", "key rack", "kalender", "calendar"], d: "light" },
+  { w: ["fernseher", "tv", "television", "kuechenschrank", "haengeschrank", "oberschrank", "wall cabinet", "kitchen cabinet", "kitchen", "kueche", "kuechen"], d: "heavy" },
+  { w: ["spiegel", "mirror", "regal", "regale", "shelf", "shelves", "wandregal", "schrank", "cabinet", "garderobe", "coat rack", "hakenleiste", "brett"], d: null }
+];
+const UNSURE_WORDS = ["weiss nicht", "weiss ich nicht", "dont know", "do not know", "not sure", "unsicher", "keine ahnung", "no idea", "unknown"];
+const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+  ein: 1, eins: 1, einen: 1, zwei: 2, drei: 3, vier: 4, fuenf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, elf: 11, zwoelf: 12, fuenfzehn: 15, zwanzig: 20, dreissig: 30, vierzig: 40, fuenfzig: 50 };
+
+function norm(s) {
+  return " " + String(s).toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/['’`´]/g, "")
+    .replace(/(\d)[,.](\d)/g, "$1#$2")       // keep decimal numbers like 2,5
+    .replace(/[^a-z0-9#\s]/g, " ")
+    .replace(/#/g, ".")
+    .replace(/\s+/g, " ").trim() + " ";
+}
+/* short words (<= 3 letters) must be whole words, longer ones may be part of a word (German compounds) */
+function has(n, kw) {
+  if (kw[0] === "=") return n.includes(" " + kw.slice(1) + " "); // "=word" = whole word only
+  return kw.length <= 3 ? n.includes(" " + kw + " ") : n.includes(kw);
+}
+function hasAny(n, list) { return list.some((w) => has(n, w)); }
+
+function bestFaq(n) {
+  let best = null, bestScore = -1;
+  for (const item of FAQ) {
+    let len = 0, ok = true;
+    for (const group of item.k) {
+      const hit = group.filter((w) => has(n, w)).sort((a, b) => b.length - a.length)[0];
+      if (!hit) { ok = false; break; }
+      len += hit.length;
+    }
+    if (!ok) continue;
+    const score = item.k.length * 100 + len - (item.low ? 90 : 0) - (item.gen ? 5 : 0) + (item.boost || 0);
+    if (score > bestScore) { best = item; bestScore = score; }
+  }
+  return best;
+}
+
+function parseSlots(n, wantWeight) {
+  const out = { wall: null, weight: null, item: false };
+  const p = hasAny(n, WALL_WORDS.plaster), s = hasAny(n, WALL_WORDS.solid);
+  if (p && !s) out.wall = "plaster"; else if (s && !p) out.wall = "solid";
+  // weight in kg: "5 kg", "5kg", "2.5 kilo", "fuenf kilo"
+  let kg = null;
+  const m = n.match(/ (\d+(?:\.\d+)?) ?(kg|kilo|kilos|kilogramm|kilogram|kilograms) /);
+  if (m) kg = parseFloat(m[1]);
+  else {
+    const w = n.match(/ ([a-z]+) (kg|kilo|kilos|kilogramm|kilogram|kilograms) /);
+    if (w && NUM_WORDS[w[1]] !== undefined) kg = NUM_WORDS[w[1]];
+  }
+  if (kg === null && wantWeight) { // answer to "how heavy?" can be a bare number
+    const b = n.match(/ (\d+(?:\.\d+)?) /);
+    if (b) kg = parseFloat(b[1]);
+    else { const t = n.trim().split(" ").find((x) => NUM_WORDS[x] !== undefined); if (t) kg = NUM_WORDS[t]; }
+  }
+  if (kg !== null && kg > 0) out.weight = kg <= 5 ? "light" : kg <= 15 ? "medium" : "heavy";
+  if (!out.weight) {
+    const asking = / (wie|how) (schwer|heavy|leicht|light) /.test(n);
+    if (!asking) {
+      if (hasAny(n, ["nicht schwer", "not heavy", "=leicht", "=light", "=lightweight", "ganz leicht", "sehr leicht"])) out.weight = "light";
+      else if (hasAny(n, ["=mittel", "=medium", "=mittelschwer"])) out.weight = "medium";
+      else if (hasAny(n, ["=schwer", "=heavy", "mehr als 15", "more than 15", "ueber 15", "over 15"])) out.weight = "heavy";
+    }
+  }
+  for (const it of ITEMS) {
+    if (hasAny(n, it.w)) { out.item = true; if (!out.weight && it.d) out.weight = it.d; break; }
+  }
+  return out;
+}
+
+/* Conversation memory for follow-up questions ("Which wall?" -> "Brick"). */
+let convo = null; // { wall, weight } while a follow-up question is open
+
+function recAnswer(wall, weight, lang) {
+  const x = T[lang], r = recommend(wall, weight), p = x.products[r.key];
+  const parts = [x.recIntro + " " + p.name + ".", p.why];
+  if (wall === "unsure") parts.push(x.unsureWall);
+  if (weight === "unsure") parts.push(x.unsureWeight);
+  if (r.heavy) parts.push(x.heavyNote);
+  parts.push(x.recMore);
+  return { text: parts.join(" "), act: "result", wall, weight };
+}
+function faqAnswer(item, lang) {
+  const v = item[lang];
+  return { text: typeof v === "function" ? v() : v, act: item.act || null, id: item.id };
+}
+
+/* Main entry. Returns { text, act, wall, weight } or null if nothing matched.
+   act: "result" = show the full recommendation button, "staff" = show the call staff button. */
+function answerQuestion(text, lang) {
+  const x = T[lang];
+  const n = norm(text);
+  if (!n.trim()) return null;
+  const wantWeight = !!(convo && convo.wall && !convo.weight);
+  const slots = parseSlots(n, wantWeight);
+  const faq = bestFaq(n);
+
+  // special cases win; but "I don't know the weight" during a follow-up counts as an answer (unsure)
+  if (faq && faq.pri && !(convo && faq.id === "weightunknown")) { convo = null; return faqAnswer(faq, lang); }
+
+  let wall = slots.wall || (convo && convo.wall) || null;
+  let weight = slots.weight || (convo && convo.weight) || null;
+
+  // "I don't know" as an answer to a follow-up question
+  if (convo && !slots.wall && !slots.weight && hasAny(n, UNSURE_WORDS)) {
+    if (!wall) wall = "unsure"; else if (!weight) weight = "unsure";
+  }
+  const related = !!(slots.wall || slots.weight || slots.item || (convo && (wall !== convo.wall || weight !== convo.weight)));
+
+  if (wall && weight) { convo = null; return recAnswer(wall, weight, lang); }
+  if (related && (!faq || faq.gen)) {
+    convo = { wall, weight };
+    return { text: wall ? x.askWeight : x.askWall, act: null };
+  }
+  if (faq) {
+    if (faq.gen) convo = { wall: null, weight: null }; else convo = null;
+    return faqAnswer(faq, lang);
+  }
+  if (convo) return { text: x.sorry + " " + (convo.wall ? x.askWeight : x.askWall), act: null };
+  return null;
+}
+
+/* ---------- speech output ---------- */
+const TTS = { on: true, unlocked: false };
+function ttsOK() { return typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined"; }
+function unlockTTS() { // iPhone only allows speech after a tap; speak something silent once on the first tap
+  if (!ttsOK() || TTS.unlocked) return;
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); TTS.unlocked = true; } catch (e) {}
+}
+function stopSpeaking() { if (ttsOK()) try { speechSynthesis.cancel(); } catch (e) {} }
+function speak(text) {
+  if (!TTS.on || !ttsOK() || !text) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/"/g, ""));
+    const code = state.lang === "de" ? "de-DE" : "en-US";
+    u.lang = code; u.rate = 0.95;
+    const voices = speechSynthesis.getVoices() || [];
+    const v = voices.find((v) => v.lang === code) || voices.find((v) => (v.lang || "").toLowerCase().startsWith(state.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ---------- state ---------- */
+const state = { lang: "en", screen: "start", wall: null, weight: null, tip: null, asks: [], staffSent: false, listening: false, micMsg: "" };
+let notes = [];
+function note(event, detail) { notes.push({ t: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }), event, detail: detail || "" }); }
+
+try { const s = localStorage.getItem("sdg-lang"); if (s === "de" || s === "en") state.lang = s; else if ((navigator.language || "").toLowerCase().startsWith("de")) state.lang = "de"; } catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+const t = () => T[state.lang];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const MIC = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
+const HAND = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v-1a2 2 0 0 0-4 0v6l-1.5-1.5a2 2 0 0 0-3 2.6L9 19a5 5 0 0 0 4 2h2a5 5 0 0 0 5-5v-3a2 2 0 0 0-2-2z"/></svg>';
+const SPEAKER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+
+/* ---------- recommendation logic ---------- */
+function recommend(wall = state.wall, weightIn = state.weight) {
+  const weight = weightIn === "unsure" ? "medium" : weightIn;
+  let key;
+  if (wall === "plaster") key = weight === "light" ? "gk_plastic" : "gk_metal";
+  else if (wall === "solid") key = weight === "light" ? "exp6" : weight === "medium" ? "exp8" : "exp10";
+  else key = "universal";
+  const heavy = weight === "heavy" && (wall === "plaster" || wall === "unsure");
+  const need = [];
+  const diam = key === "exp6" ? "6 mm" : key === "exp8" ? "8 mm" : key === "exp10" ? "10 mm" : "";
+  need.push("screws");
+  if (wall === "solid") { need.push(["bit", diam]); need.push("drill"); }
+  else if (wall === "plaster") need.push("driver");
+  else { need.push("driver"); need.push("drill"); }
+  need.push("level");
+  return { key, heavy, need };
+}
+
+/* ---------- rendering ---------- */
+function render() {
+  document.documentElement.lang = state.lang;
+  const x = t();
+  $("dockAsk").innerHTML = MIC + "<span>" + esc(x.dockAsk) + "</span>";
+  $("dockStaff").innerHTML = HAND + "<span>" + esc(x.dockStaff) + "</span>";
+  const app = $("app");
+  const top = `<div class="top"><span class="badge">${esc(x.badge)}</span>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="${state.lang === "en"}">EN</button>
+      <button type="button" data-lang="de" aria-pressed="${state.lang === "de"}">DE</button>
+    </div></div>`;
+  let body = "";
+  if (state.screen === "start") body = startView(x);
+  else if (state.screen === "q1") body = questionView(x, 1);
+  else if (state.screen === "q2") body = questionView(x, 2);
+  else if (state.screen === "result") body = resultView(x);
+  else if (state.screen === "ask") body = askView(x);
+  else if (state.screen === "notes") body = notesView(x);
+  app.innerHTML = top + body;
+  $("dock").classList.toggle("hidden", state.screen === "notes");
+  bind();
+}
+
+function surveyBtn(x) {
+  return CONFIG.surveyUrl ? `<a class="btn secondary" href="${esc(CONFIG.surveyUrl)}" target="_blank" rel="noopener" data-survey="1">${esc(x.feedback)}</a>` : "";
+}
+
+function startView(x) {
+  return `<h1>${esc(x.startTitle)}</h1>
+    <p class="lead">${esc(x.startLead)}</p>
+    <button class="btn" type="button" data-act="start">${esc(x.start)}</button>
+    <div class="card"><h2>${esc(x.askTitle)}</h2><p class="lead">${esc(x.askLead)}</p>
+      <button class="btn secondary" type="button" data-act="ask">${MIC}<span>${esc(x.dockAsk)}</span></button></div>`;
+}
+
+function questionView(x, n) {
+  const isWall = n === 1;
+  const opts = isWall ? x.wall : x.weight;
+  const tipKey = isWall ? "wall" : "weight";
+  const showTip = state.tip === tipKey;
+  const cur = isWall ? state.wall : state.weight;
+  const btns = Object.keys(opts).map((k) => {
+    const [label, sub] = opts[k];
+    return `<button class="btn opt ${k === "unsure" ? "muted" : ""}" type="button" data-act="pick" data-q="${tipKey}" data-v="${k}" ${cur === k ? 'aria-current="true"' : ""}>
+      <span>${esc(label)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</button>`;
+  }).join("");
+  const tip = showTip ? `<div class="tip" role="note"><b>${esc(isWall ? x.tipWallTitle : x.tipWeightTitle)}</b>${esc(isWall ? x.tipWall : x.tipWeight)}</div>` : "";
+  return `<div><div class="progress">${esc(x.step(n))}</div><div class="bar" aria-hidden="true"><span style="width:${n * 50}%"></span></div></div>
+    <h1>${esc(isWall ? x.q1 : x.q2)}</h1>${tip}
+    <div class="opts">${btns}</div>
+    ${n === 2 ? `<button class="btn secondary" type="button" data-act="back1">${esc(x.back)}</button>` : ""}`;
+}
+
+function resultView(x) {
+  const r = recommend();
+  const p = x.products[r.key];
+  const alt = x.products[r.key].alt;
+  const aisleDowel = CONFIG.aisle.dowels ? ` ${CONFIG.aisle.dowels}.` : "";
+  const needItems = r.need.map((n) => {
+    if (Array.isArray(n)) return `<li>${esc(x.need[n[0]](n[1]))}</li>`;
+    const aisle = n === "screws" && CONFIG.aisle.screws ? ` (${CONFIG.aisle.screws})` : "";
+    return `<li>${esc(x.need[n])}${esc(aisle)}</li>`;
+  }).join("");
+  const notes2 = [];
+  if (state.wall === "unsure") notes2.push(x.unsureWall);
+  if (state.weight === "unsure") notes2.push(x.unsureWeight);
+  const noteHtml = notes2.map((n) => `<p class="note">${esc(n)}</p>`).join("");
+  const heavyHtml = r.heavy ? `<div class="tip" role="note">${esc(x.heavyNote)}</div>` : "";
+  return `<div class="card" role="region" aria-label="${esc(x.recTitle)}">
+      <div class="label">${esc(x.recTitle)}</div>
+      <div class="result-name">${esc(p.name)}</div>
+      <p>${esc(p.why)}</p>
+      <p class="note">${esc(x.shelfLine)}${esc(aisleDowel)}</p>
+      ${heavyHtml}${noteHtml}
+    </div>
+    <div class="card"><div class="label">${esc(x.packTitle)}</div>
+      <ul class="list">${p.pack.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>
+    <div class="card"><div class="label">${esc(x.needTitle)}</div><ul class="list">${needItems}</ul></div>
+    <div class="card"><div class="label">${esc(x.altTitle)}</div><p>${esc(alt)}</p></div>
+    <div class="card"><div class="label">${esc(x.yourAnswers)}</div>
+      <div class="chips"><span class="chip">${esc(x.wallShort[state.wall])}</span><span class="chip">${esc(x.weightShort[state.weight])}</span></div>
+      <button class="btn secondary" type="button" data-act="start">${esc(x.change)}</button></div>
+    ${surveyBtn(x)}
+    <p class="note">${esc(x.draft)}</p>`;
+}
+
+function askView(x) {
+  const last = state.asks.length - 1;
+  const hist = state.asks.map((a, i) => {
+    let btns = "";
+    if (a.act === "result") btns += `<button class="btn small" type="button" data-act="showrec" data-i="${i}">${esc(x.showRec)}</button>`;
+    if (a.act === "staff" || !a.text) btns += `<button class="btn small secondary" type="button" data-act="callstaff">${HAND}<span>${esc(x.dockStaff)}</span></button>`;
+    if (i === last && a.text && ttsOK()) btns += `<button class="btn small secondary" type="button" data-act="repeat">${SPEAKER}<span>${esc(x.repeat)}</span></button>`;
+    return `<div class="turn"><div class="bubble q"><div class="label">${esc(x.youAsked)}</div>${esc(a.q)}</div>
+      <div class="bubble"><div class="label">${esc(x.answer)}</div>${esc(a.text || x.noMatch)}</div>${btns}</div>`;
+  }).reverse().join(""); // newest first, right under the input
+  const ttsBtn = ttsOK() ? `<button class="btn small secondary" type="button" data-act="tts" aria-pressed="${TTS.on}">${SPEAKER}<span>${esc(TTS.on ? x.speakOn : x.speakOff)}</span></button>` : "";
+  return `<h1>${esc(x.askTitle)}</h1>
+    <p class="lead">${esc(x.askHint)}</p>
+    <form class="field" id="askForm" autocomplete="off">
+      <input id="askInput" type="text" placeholder="${esc(x.askPlaceholder)}" aria-label="${esc(x.askPlaceholder)}">
+      <button class="mic" id="micBtn" type="button" aria-label="${esc(x.mic)}" aria-pressed="${state.listening}">${MIC}</button>
+    </form>
+    <button class="btn" type="button" data-act="send">${esc(x.askSend)}</button>
+    ${state.listening ? `<p class="note">${esc(x.micOn)}</p>` : ""}
+    ${state.micMsg ? `<p class="note">${esc(state.micMsg)}</p>` : ""}
+    ${ttsBtn}
+    <div style="display:flex;flex-direction:column;gap:14px">${hist}</div>
+    ${state.asks.length ? surveyBtn(x) : ""}
+    <button class="btn secondary" type="button" data-act="start">${esc(x.askBack)}</button>`;
+}
+
+function notesView(x) {
+  const rows = notes.length ? `<table class="log"><tbody>${notes.map((n) => `<tr><td>${esc(n.t)}</td><td>${esc(n.event)}</td><td>${esc(n.detail)}</td></tr>`).join("")}</tbody></table>` : `<p class="note">${esc(x.notesEmpty)}</p>`;
+  const don = (function () {
+    const tips = notes.filter((n) => n.event === "tip").length;
+    return tips ? `<p>${tips}x "I don't know" (tip shown)</p>` : "";
+  })();
+  return `<h1>${esc(x.notesTitle)}</h1><p class="lead">${esc(x.notesLead)}</p>${don}${rows}
+    <button class="btn secondary" type="button" data-act="clearnotes">${esc(x.notesClear)}</button>
+    <button class="btn" type="button" data-act="exitnotes">${esc(x.notesBack)}</button>`;
+}
+
+/* ---------- staff sheet ---------- */
+function openStaff() {
+  const x = t();
+  const summary = (state.wall && state.weight)
+    ? `<div class="chips"><span class="chip">${esc(x.wallShort[state.wall])}</span><span class="chip">${esc(x.weightShort[state.weight])}</span></div>`
+    : `<p class="note">${esc(x.staffNone)}</p>`;
+  $("staffBody").innerHTML = `<h2 id="staffTitle">${esc(x.staffTitle)}</h2>
+    <p class="lead">${esc(x.staffLead)}</p>${summary}
+    ${state.staffSent ? `<div class="tip" role="status">${esc(x.staffDemo)}</div><button class="btn" type="button" data-act="staffclose">${esc(x.staffClose)}</button>`
+      : `<button class="btn" type="button" data-act="staffsend">${esc(x.staffSend)}</button><button class="btn secondary" type="button" data-act="staffclose">${esc(x.staffCancel)}</button>`}`;
+  $("staffBody").querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act(b));
+  $("staffSheet").classList.remove("hidden");
+  const first = $("staffBody").querySelector("button"); if (first) first.focus();
+}
+function closeStaff() { $("staffSheet").classList.add("hidden"); state.staffSent = false; }
+
+/* ---------- voice input ---------- */
+let recog = null;
+function toggleMic() {
+  const x = t();
+  unlockTTS(); stopSpeaking();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { state.micMsg = x.micNo; note("mic", "not supported"); render(); return; }
+  if (state.listening && recog) { recog.stop(); return; }
+  try {
+    recog = new SR();
+    recog.lang = state.lang === "de" ? "de-DE" : "en-US";
+    recog.interimResults = false;
+    recog.maxAlternatives = 1;
+    recog.onresult = (e) => { const txt = e.results[0][0].transcript; state.listening = false; state.micMsg = ""; note("mic", "spoke"); submitAsk(txt, "voice"); };
+    recog.onerror = (e) => { state.listening = false; state.micMsg = (e.error === "not-allowed" || e.error === "service-not-allowed") ? x.micDenied : (e.error === "no-speech" ? "" : x.micNo); note("mic", "error: " + e.error); render(); };
+    recog.onend = () => { if (state.listening) { state.listening = false; render(); } };
+    state.listening = true; state.micMsg = ""; note("mic", "started"); render();
+    recog.start();
+  } catch (err) { state.listening = false; state.micMsg = x.micNo; note("mic", "failed"); render(); }
+}
+function submitAsk(text, via) {
+  text = (text || "").trim(); if (!text) return;
+  const res = answerQuestion(text, state.lang);
+  const entry = { q: text, text: res ? res.text : null, act: res ? res.act : "staff", wall: res && res.wall, weight: res && res.weight };
+  if (res && res.act === "result") { state.wall = res.wall; state.weight = res.weight; } // so "Call staff" sends the answers too
+  state.asks.push(entry);
+  note("ask", (via || "text") + " | " + (res ? (res.act === "result" ? "recommendation" : "answered") : "no match") + " | " + text);
+  state.screen = "ask"; render();
+  speak(entry.text || t().noMatch);
+}
+
+/* ---------- events ---------- */
+function bind() {
+  document.querySelectorAll("[data-lang]").forEach((b) => b.onclick = () => {
+    state.lang = b.dataset.lang; try { localStorage.setItem("sdg-lang", state.lang); } catch (e) {} stopSpeaking(); render();
+  });
+  document.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => act(b));
+  document.querySelectorAll("[data-survey]").forEach((b) => b.onclick = () => note("survey", "opened"));
+  const form = $("askForm");
+  if (form) { form.onsubmit = (e) => { e.preventDefault(); unlockTTS(); submitAsk($("askInput").value, "text"); }; }
+  const mic = $("micBtn"); if (mic) mic.onclick = toggleMic;
+}
+function act(b) {
+  const a = b.dataset.act;
+  if (a === "start") { stopSpeaking(); state.screen = "q1"; state.wall = null; state.weight = null; state.tip = null; note("start"); render(); }
+  else if (a === "back1") { state.screen = "q1"; state.tip = null; render(); }
+  else if (a === "pick") {
+    const q = b.dataset.q, v = b.dataset.v;
+    if (v === "unsure" && state.tip !== q) { state.tip = q; note("tip", q); render(); return; }
+    if (q === "wall") { state.wall = v; state.tip = null; state.screen = "q2"; note("wall", v); }
+    else { state.weight = v; state.tip = null; state.screen = "result"; note("weight", v); note("result", recommend().key); }
+    render(); window.scrollTo(0, 0);
+  }
+  else if (a === "ask") { state.screen = "ask"; state.micMsg = ""; note("open ask"); render(); }
+  else if (a === "send") { unlockTTS(); submitAsk($("askInput").value, "text"); }
+  else if (a === "showrec") { const e = state.asks[+b.dataset.i]; stopSpeaking(); state.wall = e.wall; state.weight = e.weight; state.screen = "result"; note("result", "from ask: " + recommend().key); render(); window.scrollTo(0, 0); }
+  else if (a === "callstaff") { note("open staff", "from ask"); openStaff(); }
+  else if (a === "repeat") { unlockTTS(); const e = state.asks[state.asks.length - 1]; if (e) speak(e.text); }
+  else if (a === "tts") { TTS.on = !TTS.on; if (!TTS.on) stopSpeaking(); note("tts", TTS.on ? "on" : "off"); render(); }
+  else if (a === "staffsend") { state.staffSent = true; note("staff call", (state.wall || "-") + " / " + (state.weight || "-")); openStaff(); }
+  else if (a === "staffclose") { closeStaff(); }
+  else if (a === "clearnotes") { notes = []; render(); }
+  else if (a === "exitnotes") { location.hash = ""; }
+}
+$("dockAsk").onclick = () => { state.screen = "ask"; state.micMsg = ""; note("open ask"); render(); };
+$("dockStaff").onclick = () => { note("open staff"); openStaff(); };
+$("staffSheet").addEventListener("click", (e) => { if (e.target === $("staffSheet")) closeStaff(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeStaff(); });
+function route() { if (location.hash === "#notes") { state.screen = "notes"; } else if (state.screen === "notes") { state.screen = "start"; } render(); }
+window.addEventListener("hashchange", route);
+if (ttsOK()) try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {}
+route();
+</script>
+</body>
+</html>
