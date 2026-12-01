@@ -846,18 +846,37 @@ function toggleMic() {
   stopSpeaking();
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { micFail(x.micNo, "not supported"); return; }
-  if (state.listening && recog) { recog.stop(); return; }
+  if (state.listening && recog) { // stop tapped: use what was heard so far (iPhone often never sends a "final" result)
+    try { recog.stop(); } catch (e) {}
+    const r = recog; setTimeout(() => { if (r._finish) r._finish(); }, 800);
+    return;
+  }
   try {
     recog = new SR();
+    const me = recog;
     recog.lang = state.lang === "de" ? "de-DE" : "en-US";
-    recog.interimResults = false;
+    recog.interimResults = true; // live text; also needed on iPhone, where the final result may never come
+    recog.continuous = false;
     recog.maxAlternatives = 1;
-    recog.onresult = (e) => { const txt = e.results[0][0].transcript; state.listening = false; state.micMsg = ""; note("mic", "spoke"); submitAsk(txt, "voice"); };
+    let heard = "", done = false;
+    me._finish = () => {
+      if (done) return; done = true;
+      state.listening = false; state.micMsg = "";
+      if (heard.trim()) { note("mic", "spoke"); submitAsk(heard, "voice"); } else render();
+    };
+    recog.onresult = (e) => {
+      let txt = "", final = false;
+      for (let i = 0; i < e.results.length; i++) { txt += e.results[i][0].transcript; if (e.results[i].isFinal) final = true; }
+      heard = txt;
+      const inp = $("askInput"); if (inp) inp.value = txt; // show what was understood while speaking
+      if (final) me._finish();
+    };
     recog.onerror = (e) => {
+      if (heard.trim()) { me._finish(); return; }
       if (e.error === "no-speech" || e.error === "aborted") { state.listening = false; state.micMsg = ""; note("mic", "error: " + e.error); render(); return; }
       micFail((e.error === "not-allowed" || e.error === "service-not-allowed") ? x.micDenied : x.micNo, "error: " + e.error);
     };
-    recog.onend = () => { if (state.listening) { state.listening = false; render(); } };
+    recog.onend = () => { if (heard.trim()) me._finish(); else if (state.listening && !done) { done = true; state.listening = false; render(); } };
     recog.start(); // start first, directly in the tap (iPhone is strict about this)
     state.listening = true; state.micMsg = ""; note("mic", "started"); render();
   } catch (err) { micFail(x.micNo, "failed: " + (err && err.message)); }
