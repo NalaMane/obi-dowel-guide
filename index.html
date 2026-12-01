@@ -336,7 +336,7 @@ const FAQ = [
     de: "Gern geschehen! Viel Erfolg bei Ihrem Projekt." },
 
   // --- wall types and special walls
-  { id: "wall_find", k: [["wand", "wall"], ["welche", "which", "what kind", "was fuer", "erkennen", "herausfinden", "find out", "tell", "weiss nicht", "dont know", "not sure", "unsicher", "keine ahnung", "no idea", "pruefen", "check"]],
+  { id: "wall_find", gen: 1, k: [["wand", "wall"], ["welche", "which", "what kind", "was fuer", "erkennen", "herausfinden", "find out", "tell", "weiss nicht", "dont know", "not sure", "unsicher", "keine ahnung", "no idea", "pruefen", "check"]],
     en: "Knock on the wall. A hollow, drumming sound means plasterboard. A dull, solid sound means brick or concrete. If a thumbtack goes in easily, it's plasterboard too.",
     de: "Klopfen Sie an die Wand. Ein hohler, trommelnder Klang bedeutet Gipskarton. Ein dumpfer, fester Klang bedeutet Ziegel oder Beton. Geht eine Reißzwecke leicht hinein, ist es auch Gipskarton." },
   { id: "dust", k: [["staub", "dust", "bohrmehl"], ["farbe", "color", "colour", "rot", "red", "grau", "grey", "gray", "white", "weisser", "weisses"]],
@@ -581,7 +581,7 @@ function parseSlots(n, wantWeight) {
   if (!out.weight) {
     const asking = / (wie|how) (schwer|heavy|leicht|light) /.test(n);
     if (!asking) {
-      if (hasAny(n, ["nicht schwer", "not heavy", "=leicht", "=light", "=lightweight", "ganz leicht", "sehr leicht"])) out.weight = "light";
+      if (hasAny(n, ["nicht schwer", "nicht so schwer", "nicht sehr schwer", "nicht besonders schwer", "not heavy", "not so heavy", "not that heavy", "not very heavy", "=leicht", "=leichte", "=leichten", "=leichter", "=leichtes", "=light", "=lightweight", "ganz leicht", "sehr leicht"])) out.weight = "light";
       else if (hasAny(n, ["=mittel", "=medium", "=mittelschwer"])) out.weight = "medium";
       else if (hasAny(n, ["=schwer", "=heavy", "mehr als 15", "more than 15", "ueber 15", "over 15"])) out.weight = "heavy";
     }
