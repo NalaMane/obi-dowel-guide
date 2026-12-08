@@ -74,6 +74,7 @@ ul.list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; 
 .prod p { font-size: 16px; color: var(--muted); }
 .price { font-size: 20px; font-weight: 800; margin-top: 2px; }
 .price span { font-size: 15px; font-weight: 600; color: var(--muted); }
+.homebtn { flex: none; width: 48px; height: 48px; border-radius: 12px; border: 2px solid var(--accent); background: #fff; color: var(--accent); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin-right: 10px; }
 .where { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 16px; }
@@ -740,6 +741,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 const MIC = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
 const HAND = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v-1a2 2 0 0 0-4 0v6l-1.5-1.5a2 2 0 0 0-3 2.6L9 19a5 5 0 0 0 4 2h2a5 5 0 0 0 5-5v-3a2 2 0 0 0-2-2z"/></svg>';
+const HOME = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
 const PIN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 /* simple drawings of each dowel type, used when no photo is set */
 const PICS = {
@@ -783,7 +785,8 @@ function render() {
   $("dockAsk").innerHTML = MIC + "<span>" + esc(x.dockAsk) + "</span>";
   $("dockStaff").innerHTML = HAND + "<span>" + esc(x.dockStaff) + "</span>";
   const app = $("app");
-  const top = `<div class="top"><span class="badge">${esc(x.badge)}</span>
+  const homeBtn = state.screen !== "start" ? `<button class="homebtn" type="button" data-act="home" aria-label="${esc(x.home)}" title="${esc(x.home)}">${HOME}</button>` : "";
+  const top = `<div class="top">${homeBtn}<span class="badge">${esc(x.badge)}</span>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-lang="en" aria-pressed="${state.lang === "en"}">EN</button>
       <button type="button" data-lang="de" aria-pressed="${state.lang === "de"}">DE</button>
@@ -861,12 +864,8 @@ function resultView(x) {
     ${prodsHtml}
     <div class="card"><div class="label">${esc(x.needTitle)}</div><ul class="list">${needItems}</ul></div>
     <div class="card"><div class="label">${esc(x.altTitle)}</div><p>${esc(alt)}</p>${so ? `<div class="prods" style="margin-top:10px">${prodCard(so)}</div>` : ""}</div>
-    <div class="card"><div class="label">${esc(x.yourAnswers)}</div>
-      <div class="chips"><span class="chip">${esc(x.wallShort[state.wall])}</span><span class="chip">${esc(x.weightShort[state.weight])}</span></div>
-      <button class="btn secondary" type="button" data-act="start">${esc(x.change)}</button></div>
     ${surveyBtn(x)}
-    <button class="btn" type="button" data-act="home">${esc(x.home)}</button>
-    <p class="note">${esc(x.draft)}</p>`;
+`;
 }
 
 function askView(x) {
