@@ -72,6 +72,8 @@ ul.list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; 
 .pimg { width: 92px; height: 92px; flex: none; border-radius: 10px; background: #fff; object-fit: contain; }
 .prod b { display: block; font-size: 19px; }
 .prod p { font-size: 16px; color: var(--muted); }
+.price { font-size: 20px; font-weight: 800; margin-top: 2px; }
+.price span { font-size: 15px; font-weight: 600; color: var(--muted); }
 .where { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 16px; }
@@ -114,38 +116,51 @@ table.log td, table.log th { text-align: left; border-bottom: 1px solid var(--li
 const CONFIG = {
   photoCardLetter: { gk_plastic: "", gk_metal: "", exp6: "", exp8: "", exp10: "", universal: "" }, // optional, shown in notes only
   aisle: {},   // e.g. { dowels: "Aisle 23", screws: "Aisle 24" }
-  /* Products shown under each recommendation (2-3 each).
+  /* Products shown under each recommendation (2-3 each). Prices + location: obi.de, OBI Aachen Debyestrasse.
      img:   leave "" to show the drawing, or put a photo file next to index.html and write its name, e.g. "photos/sx8.jpg"
      where: exact spot at the shelf, e.g. "Aisle 23, top row". Leave "" until you have checked it in the store. */
   options: {
     gk_plastic: [
-      { name: "fischer GK", pic: "gk", img: "https://bilder.obi.de/d35f8593-afc7-443f-a794-60ae0b08b87c/prZZK/image.jpeg", where: "", en: "Plastic, screws straight into the board. Setting tool included.", de: "Kunststoff, wird direkt in die Platte gedreht. Setzwerkzeug dabei." },
-      { name: "fischer DuoBlade", pic: "gk", img: "https://bilder.obi.de/6f3761ea-eeda-45c9-af51-7bfdc9c68771/prZZK/image.jpeg", where: "", en: "Self-drilling with a metal tip. No pre-drilling needed.", de: "Selbstbohrend mit Metallspitze. Kein Vorbohren nötig." }
+      { name: "fischer GK", pic: "gk", img: "https://bilder.obi.de/d35f8593-afc7-443f-a794-60ae0b08b87c/prZZK/image.jpeg", price: "4,59 €", pack: { en: "10 pcs", de: "10 Stück" }, en: "Plastic, screws straight into the board. Setting tool included.", de: "Kunststoff, wird direkt in die Platte gedreht. Setzwerkzeug dabei." },
+      { name: "fischer DuoBlade", pic: "gk", img: "https://bilder.obi.de/8eff5b6b-bcd2-41e1-b2ab-7efcd3f2e955/prZZK/image.jpeg", price: "5,79 €", pack: { en: "10 pcs", de: "10 Stück" }, en: "Self-drilling with a metal tip. No pre-drilling needed.", de: "Selbstbohrend mit Metallspitze. Kein Vorbohren nötig." },
+      { name: "LUX-TOOLS Gipskartondübel", pic: "gk", img: "https://bilder.obi.de/bbfa42b1-6f0f-4e93-a04b-623c91d7afea/prZZK/image.jpeg", price: "2,69 €", pack: { en: "10 pcs", de: "10 Stück" }, en: "OBI's own brand. Plastic, screws into the board.", de: "OBI-Eigenmarke. Kunststoff, wird in die Platte gedreht." }
     ],
     gk_metal: [
-      { name: "fischer HM", pic: "hm", img: "https://bilder.obi.de/0d154d48-1f7f-462b-9efc-1cf80a80c6f4/prZZK/image.jpeg", where: "", en: "Metal cavity dowel. Opens like an anchor behind the board.", de: "Metall-Hohlraumdübel. Spreizt sich hinter der Platte wie ein Anker." },
-      { name: "fischer DuoTec 10", pic: "toggle", img: "https://bilder.obi.de/bb7f4db1-bd05-47ac-bbab-72431e711e00/prZZK/image.jpeg", where: "", en: "Nylon toggle. Folds open behind the board, holds a lot.", de: "Nylon-Kippdübel. Klappt hinter der Platte auf, hält viel." },
-      { name: "fischer KD", pic: "toggle", img: "https://bilder.obi.de/9624cec3-9258-4b57-a514-9d34303c7673/prZZK/image.jpeg", where: "", en: "Metal spring toggle. For heavy items and hollow ceilings.", de: "Metall-Kippdübel. Für schwere Teile und hohle Decken." }
+      { name: "fischer HM 5 x 52", pic: "hm", img: "https://bilder.obi.de/be3513e3-bd2f-42ee-87da-256b38d48899/prZZK/image.jpeg", price: "4,49 €", pack: { en: "4 pcs with screws", de: "4 Stück mit Schrauben" }, en: "Metal cavity dowel. Opens like an anchor behind the board.", de: "Metall-Hohlraumdübel. Spreizt sich hinter der Platte wie ein Anker." },
+      { name: "fischer DuoTec 10", pic: "toggle", img: "https://bilder.obi.de/4a3cfdf3-2621-4dde-aaa5-9e754d5397e6/prZZK/image.jpeg", price: "3,49 €", pack: { en: "2 pcs", de: "2 Stück" }, en: "Nylon toggle. Folds open behind the board, holds a lot.", de: "Nylon-Kippdübel. Klappt hinter der Platte auf, hält viel." },
+      { name: "fischer KD 4", pic: "toggle", img: "https://bilder.obi.de/9624cec3-9258-4b57-a514-9d34303c7673/prZZK/image.jpeg", price: "3,69 €", pack: { en: "2 pcs", de: "2 Stück" }, en: "Metal spring toggle. For heavy items and hollow ceilings.", de: "Metall-Kippdübel. Für schwere Teile und hohle Decken." }
     ],
     exp6: [
-      { name: "fischer SX Plus 6", pic: "sx", img: "https://bilder.obi.de/d71168b9-497d-4dbc-99f3-83cf96470555/prZZK/image.jpeg", where: "", en: "Classic nylon expansion dowel. 6 mm drill bit.", de: "Klassischer Nylon-Spreizdübel. 6-mm-Bohrer." },
-      { name: "fischer DuoPower 6", pic: "duo", img: "https://bilder.obi.de/cb388cf5-47e2-4871-9c1d-d523e90e2462/prZZK/image.jpeg", where: "", en: "Two materials, holds in almost any wall. 6 mm drill bit.", de: "Zwei Materialien, hält in fast jeder Wand. 6-mm-Bohrer." },
-      { name: "LUX-TOOLS Spreizdübel 6", pic: "sx", img: "https://bilder.obi.de/5c79db6e-d761-4659-baf3-cd5c3502e905/prZZK/image.jpeg", where: "", en: "OBI's own brand, good value. 6 mm drill bit.", de: "OBI-Eigenmarke, günstig. 6-mm-Bohrer." }
+      { name: "fischer DuoPower 6 mm", pic: "duo", img: "https://bilder.obi.de/10dccd51-e5dd-4c86-9b4d-1b672df4bf27/prZZK/image.jpeg", price: "6,29 €", pack: null, en: "Two materials, holds in almost any wall. 6 mm drill bit.", de: "Zwei Materialien, hält in fast jeder Wand. 6-mm-Bohrer." },
+      { name: "fischer S 6", pic: "sx", img: "https://bilder.obi.de/fb734d9f-7c0e-4f97-8ccd-96646b9cfc37/prZZK/image.jpeg", price: "4,29 €", pack: { en: "100 pcs", de: "100 Stück" }, en: "Classic nylon expansion dowel. 6 mm drill bit.", de: "Klassischer Nylon-Spreizdübel. 6-mm-Bohrer." },
+      { name: "LUX-TOOLS Spreizdübel 6 mm", pic: "sx", img: "https://bilder.obi.de/87360516-42e2-4335-b1d1-f5c69f9aeae3/prZZK/image.jpeg", price: "2,99 €", pack: { en: "100 pcs", de: "100 Stück" }, en: "OBI's own brand, cheapest option. 6 mm drill bit.", de: "OBI-Eigenmarke, am günstigsten. 6-mm-Bohrer." }
     ],
     exp8: [
-      { name: "fischer SX Plus 8", pic: "sx", img: "https://bilder.obi.de/d71168b9-497d-4dbc-99f3-83cf96470555/prZZK/image.jpeg", where: "", en: "Classic nylon expansion dowel. 8 mm drill bit.", de: "Klassischer Nylon-Spreizdübel. 8-mm-Bohrer." },
-      { name: "fischer DuoPower 8", pic: "duo", img: "https://bilder.obi.de/cb388cf5-47e2-4871-9c1d-d523e90e2462/prZZK/image.jpeg", where: "", en: "Two materials, holds in almost any wall. 8 mm drill bit.", de: "Zwei Materialien, hält in fast jeder Wand. 8-mm-Bohrer." },
-      { name: "LUX-TOOLS Spreizdübel 8", pic: "sx", img: "https://bilder.obi.de/5c79db6e-d761-4659-baf3-cd5c3502e905/prZZK/image.jpeg", where: "", en: "OBI's own brand, good value. 8 mm drill bit.", de: "OBI-Eigenmarke, günstig. 8-mm-Bohrer." }
+      { name: "fischer DuoPower 8 mm", pic: "duo", img: "https://bilder.obi.de/cb388cf5-47e2-4871-9c1d-d523e90e2462/prZZK/image.jpeg", price: "8,89 €", pack: null, en: "Two materials, holds in almost any wall. 8 mm drill bit.", de: "Zwei Materialien, hält in fast jeder Wand. 8-mm-Bohrer." },
+      { name: "fischer S 8", pic: "sx", img: "https://bilder.obi.de/fb734d9f-7c0e-4f97-8ccd-96646b9cfc37/prZZK/image.jpeg", price: "5,79 €", pack: { en: "100 pcs", de: "100 Stück" }, en: "Classic nylon expansion dowel. 8 mm drill bit.", de: "Klassischer Nylon-Spreizdübel. 8-mm-Bohrer." },
+      { name: "LUX-TOOLS Spreizdübel 8 mm", pic: "sx", img: "https://bilder.obi.de/5c79db6e-d761-4659-baf3-cd5c3502e905/prZZK/image.jpeg", price: "3,79 €", pack: { en: "100 pcs", de: "100 Stück" }, en: "OBI's own brand, cheapest option. 8 mm drill bit.", de: "OBI-Eigenmarke, am günstigsten. 8-mm-Bohrer." }
     ],
     exp10: [
-      { name: "fischer SX Plus 10", pic: "sx", img: "https://bilder.obi.de/d71168b9-497d-4dbc-99f3-83cf96470555/prZZK/image.jpeg", where: "", en: "Classic nylon expansion dowel. 10 mm drill bit.", de: "Klassischer Nylon-Spreizdübel. 10-mm-Bohrer." },
-      { name: "fischer DuoPower 10", pic: "duo", img: "https://bilder.obi.de/cb388cf5-47e2-4871-9c1d-d523e90e2462/prZZK/image.jpeg", where: "", en: "Two materials, holds in almost any wall. 10 mm drill bit.", de: "Zwei Materialien, hält in fast jeder Wand. 10-mm-Bohrer." }
+      { name: "fischer DuoPower 10 mm", pic: "duo", img: "https://bilder.obi.de/ebee954a-ab08-433d-8eff-9acb22d2eff9/prZZK/image.jpeg", price: "8,89 €", pack: null, en: "Two materials, holds in almost any wall. 10 mm drill bit.", de: "Zwei Materialien, hält in fast jeder Wand. 10-mm-Bohrer." },
+      { name: "fischer S 10", pic: "sx", img: "https://bilder.obi.de/fb734d9f-7c0e-4f97-8ccd-96646b9cfc37/prZZK/image.jpeg", price: "7,09 €", pack: { en: "50 pcs", de: "50 Stück" }, en: "Classic nylon expansion dowel. 10 mm drill bit.", de: "Klassischer Nylon-Spreizdübel. 10-mm-Bohrer." },
+      { name: "LUX-TOOLS Spreizdübel 10 mm", pic: "sx", img: "https://bilder.obi.de/58d0c014-bfd5-4282-b8f1-de13c5707bc8/prZZK/image.jpeg", price: "5,29 €", pack: { en: "50 pcs", de: "50 Stück" }, en: "OBI's own brand, cheapest option. 10 mm drill bit.", de: "OBI-Eigenmarke, am günstigsten. 10-mm-Bohrer." }
     ],
     universal: [
-      { name: "fischer UX", pic: "ux", img: "https://bilder.obi.de/33566e2d-8034-4a3d-ae11-1235a467e14e/prZZK/image.jpeg", where: "", en: "Expands in solid walls, knots behind the board in hollow walls.", de: "Spreizt in massiven Wänden, verknotet sich hinter Platten." },
-      { name: "fischer DuoPower", pic: "duo", img: "https://bilder.obi.de/cb388cf5-47e2-4871-9c1d-d523e90e2462/prZZK/image.jpeg", where: "", en: "Two materials, adapts to the wall it's in.", de: "Zwei Materialien, passt sich der Wand an." }
+      { name: "fischer UX 8", pic: "ux", img: "https://bilder.obi.de/33566e2d-8034-4a3d-ae11-1235a467e14e/prZZK/image.jpeg", price: "6,09 €", pack: { en: "50 pcs", de: "50 Stück" }, en: "Expands in solid walls, knots behind the board in hollow walls.", de: "Spreizt in massiven Wänden, verknotet sich hinter Platten." },
+      { name: "fischer DuoPower 8 x 65", pic: "duo", img: "https://bilder.obi.de/994efbb7-917f-46a3-a7a9-ad2edd12c131/prZZK/image.jpeg", price: "9,79 €", pack: { en: "50 pcs", de: "50 Stück" }, en: "Long version for solid and hollow walls.", de: "Lange Version für massive und hohle Wände." },
+      { name: "LUX-TOOLS Allzweckdübel 8", pic: "sx", img: "https://bilder.obi.de/6bf665b9-8bfb-4c58-be06-645520f60435/prZZK/image.jpeg", price: "6,29 €", pack: { en: "100 pcs", de: "100 Stück" }, en: "OBI's own brand, for most walls.", de: "OBI-Eigenmarke, für die meisten Wände." }
     ]
   },
+  /* Product shown in "If it is sold out" */
+  soldOut: {
+    gk_plastic: { name: "fischer UX 8", pic: "ux", img: "https://bilder.obi.de/33566e2d-8034-4a3d-ae11-1235a467e14e/prZZK/image.jpeg", price: "6,09 €", pack: { en: "50 pcs", de: "50 Stück" }, en: "Universal dowel. 8 mm drill bit.", de: "Universaldübel. 8-mm-Bohrer." },
+    gk_metal: { name: "fischer GK", pic: "gk", img: "https://bilder.obi.de/d35f8593-afc7-443f-a794-60ae0b08b87c/prZZK/image.jpeg", price: "4,59 €", pack: { en: "10 pcs", de: "10 Stück" }, en: "Plastic, screws straight into the board. Setting tool included.", de: "Kunststoff, wird direkt in die Platte gedreht. Setzwerkzeug dabei." },
+    exp6: { name: "fischer UX 6", pic: "ux", img: "https://bilder.obi.de/33566e2d-8034-4a3d-ae11-1235a467e14e/prZZK/image.jpeg", price: "4,79 €", pack: { en: "50 pcs", de: "50 Stück" }, en: "Universal dowel. 6 mm drill bit.", de: "Universaldübel. 6-mm-Bohrer." },
+    exp8: { name: "fischer UX 8", pic: "ux", img: "https://bilder.obi.de/33566e2d-8034-4a3d-ae11-1235a467e14e/prZZK/image.jpeg", price: "6,09 €", pack: { en: "50 pcs", de: "50 Stück" }, en: "Universal dowel. 8 mm drill bit.", de: "Universaldübel. 8-mm-Bohrer." },
+    exp10: { name: "fischer UX 10", pic: "ux", img: "https://bilder.obi.de/33566e2d-8034-4a3d-ae11-1235a467e14e/prZZK/image.jpeg", price: "6,09 €", pack: { en: "25 pcs", de: "25 Stück" }, en: "Universal dowel. 10 mm drill bit.", de: "Universaldübel. 10-mm-Bohrer." },
+    universal: { name: "fischer HM 5 x 52", pic: "hm", img: "https://bilder.obi.de/be3513e3-bd2f-42ee-87da-256b38d48899/prZZK/image.jpeg", price: "4,49 €", pack: { en: "4 pcs with screws", de: "4 Stück mit Schrauben" }, en: "Metal cavity dowel. Opens like an anchor behind the board.", de: "Metall-Hohlraumdübel. Spreizt sich hinter der Platte wie ein Anker." }
+  },
+  priceDate: "8 Dec 2026",
   surveyUrl: "" // paste the Google Form link here; a "Give feedback" button then appears after the recommendation and in the chat
 };
 
@@ -184,7 +199,9 @@ const T = {
     why: "Why",
     packTitle: "Look for this on the pack",
     optsTitle: "Products that fit",
-    whereDefault: "At the dowel shelf",
+    whereDefault: "Aisle 26",
+    priceNote: (d) => `Prices from obi.de, OBI Aachen Debyestrasse (${d}). Prices can change.`,
+    home: "Back to start",
     needTitle: "You also need",
     altTitle: "If it is sold out",
     yourAnswers: "Your answers",
@@ -193,14 +210,14 @@ const T = {
     unsureWall: "You were not sure about the wall, so we chose a dowel that works in solid and hollow walls.",
     unsureWeight: "You were not sure about the weight, so we assumed 5 to 15 kg.",
     heavyNote: "This is heavy. Please ask a staff member to confirm before you buy.",
-    shelfLine: "Find it at the dowel shelf.",
+    shelfLine: "Find it in aisle 26 (fixings and dowels).",
     products: {
       gk_plastic: { name: "Plasterboard dowel (plastic)", why: "Your wall is hollow behind. This dowel spreads the load behind the board.", pack: ["\"Gipskarton\" or \"plasterboard\"", "Load rating for at least your weight"], alt: "Metal cavity dowel" },
-      gk_metal: { name: "Metal cavity dowel", why: "Your wall is hollow behind and the item is heavier. Metal holds more than plastic in plasterboard.", pack: ["\"Hohlraumdübel\" or \"cavity\"", "\"Metall\" and a load rating for your weight"], alt: "Plasterboard dowel (plastic) for lighter items, or ask staff" },
+      gk_metal: { name: "Metal cavity dowel", why: "Your wall is hollow behind and the item is heavier. Metal holds more than plastic in plasterboard.", pack: ["\"Hohlraumdübel\" or \"cavity\"", "\"Metall\" and a load rating for your weight"], alt: "Plasterboard dowel (plastic), only for lighter items. For heavy items, ask staff." },
       exp6: { name: "Expansion dowel, 6 mm", why: "Your wall is solid and the item is light. A 6 mm dowel is enough.", pack: ["\"Spreizdübel\" or \"expansion\"", "Diameter 6 mm"], alt: "Universal dowel, 6 mm" },
       exp8: { name: "Expansion dowel, 8 mm", why: "Your wall is solid and the item is medium heavy. An 8 mm dowel holds more.", pack: ["\"Spreizdübel\" or \"expansion\"", "Diameter 8 mm"], alt: "Universal dowel, 8 mm" },
-      exp10: { name: "Expansion dowel, 10 mm", why: "Your wall is solid and the item is heavy. Use the largest common size.", pack: ["\"Spreizdübel\" or \"expansion\"", "Diameter 10 mm and a high load rating"], alt: "Universal dowel, 10 mm, or ask staff" },
-      universal: { name: "Universal dowel", why: "It works in both solid and hollow walls.", pack: ["\"Universaldübel\" or \"universal\"", "Suitable for \"Voll- und Hohlbaustoffe\""], alt: "Ask staff for a second option" }
+      exp10: { name: "Expansion dowel, 10 mm", why: "Your wall is solid and the item is heavy. Use the largest common size.", pack: ["\"Spreizdübel\" or \"expansion\"", "Diameter 10 mm and a high load rating"], alt: "Universal dowel, 10 mm" },
+      universal: { name: "Universal dowel", why: "It works in both solid and hollow walls.", pack: ["\"Universaldübel\" or \"universal\"", "Suitable for \"Voll- und Hohlbaustoffe\""], alt: "Take a universal dowel, 8 mm. It also holds in plasterboard." }
     },
     need: {
       screws: "Screws that fit the dowel (check if they are in the pack)",
@@ -280,7 +297,9 @@ const T = {
     why: "Warum",
     packTitle: "Darauf achten Sie auf der Packung",
     optsTitle: "Diese Produkte passen",
-    whereDefault: "Im Dübelregal",
+    whereDefault: "Gang 26",
+    priceNote: (d) => `Preise von obi.de, OBI Aachen Debyestraße (${d}). Preise können sich ändern.`,
+    home: "Zur Startseite",
     needTitle: "Sie brauchen außerdem",
     altTitle: "Falls er ausverkauft ist",
     yourAnswers: "Ihre Antworten",
@@ -289,14 +308,14 @@ const T = {
     unsureWall: "Sie waren sich bei der Wand nicht sicher. Deshalb empfehlen wir einen Dübel für massive und hohle Wände.",
     unsureWeight: "Sie waren sich beim Gewicht nicht sicher. Wir sind von 5 bis 15 kg ausgegangen.",
     heavyNote: "Das ist schwer. Bitte lassen Sie sich vor dem Kauf von einem Mitarbeiter bestätigen.",
-    shelfLine: "Sie finden ihn im Dübelregal.",
+    shelfLine: "Sie finden ihn in Gang 26 (Kleineisenwaren und Dübel).",
     products: {
       gk_plastic: { name: "Gipskartondübel (Kunststoff)", why: "Ihre Wand ist hinter der Platte hohl. Dieser Dübel verteilt die Last hinter der Platte.", pack: ["\"Gipskarton\"", "Tragkraft mindestens für Ihr Gewicht"], alt: "Metall-Hohlraumdübel" },
-      gk_metal: { name: "Metall-Hohlraumdübel", why: "Ihre Wand ist hohl und das Teil ist schwerer. Metall hält in Gipskarton mehr als Kunststoff.", pack: ["\"Hohlraumdübel\"", "\"Metall\" und Tragkraft für Ihr Gewicht"], alt: "Gipskartondübel (Kunststoff) für leichtere Teile, oder Mitarbeiter fragen" },
+      gk_metal: { name: "Metall-Hohlraumdübel", why: "Ihre Wand ist hohl und das Teil ist schwerer. Metall hält in Gipskarton mehr als Kunststoff.", pack: ["\"Hohlraumdübel\"", "\"Metall\" und Tragkraft für Ihr Gewicht"], alt: "Gipskartondübel (Kunststoff), nur für leichtere Teile. Bei schweren Teilen Mitarbeiter fragen." },
       exp6: { name: "Spreizdübel, 6 mm", why: "Ihre Wand ist massiv und das Teil ist leicht. Ein 6-mm-Dübel genügt.", pack: ["\"Spreizdübel\"", "Durchmesser 6 mm"], alt: "Universaldübel, 6 mm" },
       exp8: { name: "Spreizdübel, 8 mm", why: "Ihre Wand ist massiv und das Teil ist mittelschwer. Ein 8-mm-Dübel hält mehr.", pack: ["\"Spreizdübel\"", "Durchmesser 8 mm"], alt: "Universaldübel, 8 mm" },
-      exp10: { name: "Spreizdübel, 10 mm", why: "Ihre Wand ist massiv und das Teil ist schwer. Nehmen Sie die größte gängige Größe.", pack: ["\"Spreizdübel\"", "Durchmesser 10 mm und hohe Tragkraft"], alt: "Universaldübel, 10 mm, oder Mitarbeiter fragen" },
-      universal: { name: "Universaldübel", why: "Er funktioniert in massiven und in hohlen Wänden.", pack: ["\"Universaldübel\"", "Geeignet für \"Voll- und Hohlbaustoffe\""], alt: "Mitarbeiter nach einer zweiten Option fragen" }
+      exp10: { name: "Spreizdübel, 10 mm", why: "Ihre Wand ist massiv und das Teil ist schwer. Nehmen Sie die größte gängige Größe.", pack: ["\"Spreizdübel\"", "Durchmesser 10 mm und hohe Tragkraft"], alt: "Universaldübel, 10 mm" },
+      universal: { name: "Universaldübel", why: "Er funktioniert in massiven und in hohlen Wänden.", pack: ["\"Universaldübel\"", "Geeignet für \"Voll- und Hohlbaustoffe\""], alt: "Nehmen Sie einen Universaldübel, 8 mm. Er hält auch in Gipskarton." }
     },
     need: {
       screws: "Schrauben, die zum Dübel passen (prüfen Sie, ob sie in der Packung sind)",
@@ -824,9 +843,13 @@ function resultView(x) {
   if (state.weight === "unsure") notes2.push(x.unsureWeight);
   const noteHtml = notes2.map((n) => `<p class="note">${esc(n)}</p>`).join("");
   const opts = (CONFIG.options && CONFIG.options[r.key]) || [];
-  const prodsHtml = opts.length ? `<div class="card"><div class="label">${esc(x.optsTitle)}</div><div class="prods">${opts.map((o) =>
-    `<div class="prod">${productPic(o)}<div><b>${esc(o.name)}</b><p>${esc(o[state.lang] || o.en)}</p>
-      <span class="where">${PIN}${esc(o.where || (CONFIG.aisle.dowels ? CONFIG.aisle.dowels : x.whereDefault))}</span></div></div>`).join("")}</div></div>` : "";
+  const prodCard = (o) => `<div class="prod">${productPic(o)}<div><b>${esc(o.name)}</b>
+      ${o.price ? `<div class="price">${esc(o.price)}${o.pack ? `<span> · ${esc(o.pack[state.lang])}</span>` : ""}</div>` : ""}
+      <p>${esc(o[state.lang] || o.en)}</p>
+      <span class="where">${PIN}${esc(o.where || x.whereDefault)}</span></div></div>`;
+  const prodsHtml = opts.length ? `<div class="card"><div class="label">${esc(x.optsTitle)}</div><div class="prods">${opts.map(prodCard).join("")}</div>
+      <p class="note">${esc(x.priceNote(CONFIG.priceDate))}</p></div>` : "";
+  const so = CONFIG.soldOut && CONFIG.soldOut[r.key];
   const heavyHtml = r.heavy ? `<div class="tip" role="note">${esc(x.heavyNote)}</div>` : "";
   return `<div class="card" role="region" aria-label="${esc(x.recTitle)}">
       <div class="label">${esc(x.recTitle)}</div>
@@ -837,11 +860,12 @@ function resultView(x) {
     </div>
     ${prodsHtml}
     <div class="card"><div class="label">${esc(x.needTitle)}</div><ul class="list">${needItems}</ul></div>
-    <div class="card"><div class="label">${esc(x.altTitle)}</div><p>${esc(alt)}</p></div>
+    <div class="card"><div class="label">${esc(x.altTitle)}</div><p>${esc(alt)}</p>${so ? `<div class="prods" style="margin-top:10px">${prodCard(so)}</div>` : ""}</div>
     <div class="card"><div class="label">${esc(x.yourAnswers)}</div>
       <div class="chips"><span class="chip">${esc(x.wallShort[state.wall])}</span><span class="chip">${esc(x.weightShort[state.weight])}</span></div>
       <button class="btn secondary" type="button" data-act="start">${esc(x.change)}</button></div>
     ${surveyBtn(x)}
+    <button class="btn" type="button" data-act="home">${esc(x.home)}</button>
     <p class="note">${esc(x.draft)}</p>`;
 }
 
@@ -969,6 +993,7 @@ function bind() {
 function act(b) {
   const a = b.dataset.act;
   if (a === "start") { stopSpeaking(); state.screen = "q1"; state.wall = null; state.weight = null; state.tip = null; note("start"); render(); }
+  else if (a === "home") { stopSpeaking(); state.screen = "start"; state.wall = null; state.weight = null; state.tip = null; note("home"); render(); window.scrollTo(0, 0); }
   else if (a === "back1") { state.screen = "q1"; state.tip = null; render(); }
   else if (a === "pick") {
     const q = b.dataset.q, v = b.dataset.v;
