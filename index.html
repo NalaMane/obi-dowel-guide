@@ -67,6 +67,12 @@ a.btn { text-decoration: none; }
 .result-name { font-size: 28px; line-height: 1.15; font-weight: 700; text-wrap: balance; }
 .label { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 ul.list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.prods { display: flex; flex-direction: column; gap: 10px; }
+.prod { display: flex; gap: 14px; align-items: center; border: 2px solid var(--line); border-radius: 14px; padding: 10px; }
+.pimg { width: 92px; height: 92px; flex: none; border-radius: 10px; background: #fff; object-fit: contain; }
+.prod b { display: block; font-size: 19px; }
+.prod p { font-size: 16px; color: var(--muted); }
+.where { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 16px; }
 .note { font-size: 15px; color: var(--muted); }
@@ -108,6 +114,38 @@ table.log td, table.log th { text-align: left; border-bottom: 1px solid var(--li
 const CONFIG = {
   photoCardLetter: { gk_plastic: "", gk_metal: "", exp6: "", exp8: "", exp10: "", universal: "" }, // optional, shown in notes only
   aisle: {},   // e.g. { dowels: "Aisle 23", screws: "Aisle 24" }
+  /* Products shown under each recommendation (2-3 each).
+     img:   leave "" to show the drawing, or put a photo file next to index.html and write its name, e.g. "photos/sx8.jpg"
+     where: exact spot at the shelf, e.g. "Aisle 23, top row". Leave "" until you have checked it in the store. */
+  options: {
+    gk_plastic: [
+      { name: "fischer GK", pic: "gk", img: "https://bilder.obi.de/d35f8593-afc7-443f-a794-60ae0b08b87c/prZZK/image.jpeg", where: "", en: "Plastic, screws straight into the board. Setting tool included.", de: "Kunststoff, wird direkt in die Platte gedreht. Setzwerkzeug dabei." },
+      { name: "fischer DuoBlade", pic: "gk", img: "https://bilder.obi.de/6f3761ea-eeda-45c9-af51-7bfdc9c68771/prZZK/image.jpeg", where: "", en: "Self-drilling with a metal tip. No pre-drilling needed.", de: "Selbstbohrend mit Metallspitze. Kein Vorbohren nötig." }
+    ],
+    gk_metal: [
+      { name: "fischer HM", pic: "hm", img: "https://bilder.obi.de/0d154d48-1f7f-462b-9efc-1cf80a80c6f4/prZZK/image.jpeg", where: "", en: "Metal cavity dowel. Opens like an anchor behind the board.", de: "Metall-Hohlraumdübel. Spreizt sich hinter der Platte wie ein Anker." },
+      { name: "fischer DuoTec 10", pic: "toggle", img: "https://bilder.obi.de/bb7f4db1-bd05-47ac-bbab-72431e711e00/prZZK/image.jpeg", where: "", en: "Nylon toggle. Folds open behind the board, holds a lot.", de: "Nylon-Kippdübel. Klappt hinter der Platte auf, hält viel." },
+      { name: "fischer KD", pic: "toggle", img: "https://bilder.obi.de/9624cec3-9258-4b57-a514-9d34303c7673/prZZK/image.jpeg", where: "", en: "Metal spring toggle. For heavy items and hollow ceilings.", de: "Metall-Kippdübel. Für schwere Teile und hohle Decken." }
+    ],
+    exp6: [
+      { name: "fischer SX Plus 6", pic: "sx", img: "https://bilder.obi.de/d71168b9-497d-4dbc-99f3-83cf96470555/prZZK/image.jpeg", where: "", en: "Classic nylon expansion dowel. 6 mm drill bit.", de: "Klassischer Nylon-Spreizdübel. 6-mm-Bohrer." },
+      { name: "fischer DuoPower 6", pic: "duo", img: "https://bilder.obi.de/88adaa97-e551-4c7e-949d-557e0d948fff/prZZK/image.jpeg", where: "", en: "Two materials, holds in almost any wall. 6 mm drill bit.", de: "Zwei Materialien, hält in fast jeder Wand. 6-mm-Bohrer." },
+      { name: "LUX-TOOLS Spreizdübel 6", pic: "sx", img: "https://bilder.obi.de/5c79db6e-d761-4659-baf3-cd5c3502e905/prZZK/image.jpeg", where: "", en: "OBI's own brand, good value. 6 mm drill bit.", de: "OBI-Eigenmarke, günstig. 6-mm-Bohrer." }
+    ],
+    exp8: [
+      { name: "fischer SX Plus 8", pic: "sx", img: "https://bilder.obi.de/d71168b9-497d-4dbc-99f3-83cf96470555/prZZK/image.jpeg", where: "", en: "Classic nylon expansion dowel. 8 mm drill bit.", de: "Klassischer Nylon-Spreizdübel. 8-mm-Bohrer." },
+      { name: "fischer DuoPower 8", pic: "duo", img: "https://bilder.obi.de/88adaa97-e551-4c7e-949d-557e0d948fff/prZZK/image.jpeg", where: "", en: "Two materials, holds in almost any wall. 8 mm drill bit.", de: "Zwei Materialien, hält in fast jeder Wand. 8-mm-Bohrer." },
+      { name: "LUX-TOOLS Spreizdübel 8", pic: "sx", img: "https://bilder.obi.de/5c79db6e-d761-4659-baf3-cd5c3502e905/prZZK/image.jpeg", where: "", en: "OBI's own brand, good value. 8 mm drill bit.", de: "OBI-Eigenmarke, günstig. 8-mm-Bohrer." }
+    ],
+    exp10: [
+      { name: "fischer SX Plus 10", pic: "sx", img: "https://bilder.obi.de/d71168b9-497d-4dbc-99f3-83cf96470555/prZZK/image.jpeg", where: "", en: "Classic nylon expansion dowel. 10 mm drill bit.", de: "Klassischer Nylon-Spreizdübel. 10-mm-Bohrer." },
+      { name: "fischer DuoPower 10", pic: "duo", img: "https://bilder.obi.de/88adaa97-e551-4c7e-949d-557e0d948fff/prZZK/image.jpeg", where: "", en: "Two materials, holds in almost any wall. 10 mm drill bit.", de: "Zwei Materialien, hält in fast jeder Wand. 10-mm-Bohrer." }
+    ],
+    universal: [
+      { name: "fischer UX", pic: "ux", img: "https://bilder.obi.de/33566e2d-8034-4a3d-ae11-1235a467e14e/prZZK/image.jpeg", where: "", en: "Expands in solid walls, knots behind the board in hollow walls.", de: "Spreizt in massiven Wänden, verknotet sich hinter Platten." },
+      { name: "fischer DuoPower", pic: "duo", img: "https://bilder.obi.de/88adaa97-e551-4c7e-949d-557e0d948fff/prZZK/image.jpeg", where: "", en: "Two materials, adapts to the wall it's in.", de: "Zwei Materialien, passt sich der Wand an." }
+    ]
+  },
   surveyUrl: "" // paste the Google Form link here; a "Give feedback" button then appears after the recommendation and in the chat
 };
 
@@ -145,6 +183,8 @@ const T = {
     recTitle: "We recommend",
     why: "Why",
     packTitle: "Look for this on the pack",
+    optsTitle: "Products that fit",
+    whereDefault: "At the dowel shelf",
     needTitle: "You also need",
     altTitle: "If it is sold out",
     yourAnswers: "Your answers",
@@ -239,6 +279,8 @@ const T = {
     recTitle: "Wir empfehlen",
     why: "Warum",
     packTitle: "Darauf achten Sie auf der Packung",
+    optsTitle: "Diese Produkte passen",
+    whereDefault: "Im Dübelregal",
     needTitle: "Sie brauchen außerdem",
     altTitle: "Falls er ausverkauft ist",
     yourAnswers: "Ihre Antworten",
@@ -679,6 +721,22 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 const MIC = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
 const HAND = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v-1a2 2 0 0 0-4 0v6l-1.5-1.5a2 2 0 0 0-3 2.6L9 19a5 5 0 0 0 4 2h2a5 5 0 0 0 5-5v-3a2 2 0 0 0-2-2z"/></svg>';
+const PIN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+/* simple drawings of each dowel type, used when no photo is set */
+const PICS = {
+  sx: '<rect x="14" y="30" width="62" height="20" rx="4" fill="#e9e4da" stroke="#8a8170" stroke-width="2"/><path d="M76 30h8l6 10-6 10h-8" fill="#e9e4da" stroke="#8a8170" stroke-width="2"/><path d="M28 30v20M40 30v20M52 30v20M64 30v20" stroke="#8a8170" stroke-width="2"/><path d="M34 40h36" stroke="#8a8170" stroke-width="2" stroke-dasharray="3 3"/>',
+  duo: '<rect x="14" y="30" width="34" height="20" rx="4" fill="#9aa3a8" stroke="#5e676c" stroke-width="2"/><rect x="46" y="30" width="32" height="20" rx="3" fill="#d6452f" stroke="#8f2a1b" stroke-width="2"/><path d="M78 30h6l6 10-6 10h-6" fill="#d6452f" stroke="#8f2a1b" stroke-width="2"/><path d="M26 30v20M36 30v20M58 30v20M68 30v20" stroke="#5e676c" stroke-width="1.6"/>',
+  ux: '<rect x="10" y="26" width="7" height="28" rx="2" fill="#e9e4da" stroke="#8a8170" stroke-width="2"/><rect x="17" y="31" width="58" height="18" rx="4" fill="#e9e4da" stroke="#8a8170" stroke-width="2"/><path d="M75 31h8l6 9-6 9h-8" fill="#e9e4da" stroke="#8a8170" stroke-width="2"/><path d="M30 31l6 18M42 31l6 18M54 31l6 18M66 31l6 18" stroke="#8a8170" stroke-width="2"/>',
+  gk: '<path d="M14 28h16v24H14z" fill="#e9e4da" stroke="#8a8170" stroke-width="2"/><path d="M30 33h46l12 7-12 7H30z" fill="#e9e4da" stroke="#8a8170" stroke-width="2"/><path d="M36 30l6 20M46 30l6 20M56 30l6 20M66 30l6 20" stroke="#8a8170" stroke-width="2.4"/><path d="M18 40h8M22 36v8" stroke="#8a8170" stroke-width="2"/>',
+  hm: '<rect x="10" y="26" width="6" height="28" rx="2" fill="#c7ccd0" stroke="#6b7378" stroke-width="2"/><path d="M16 33h20l8-6h20l8 6h10v14H72l-8 6H44l-8-6H16z" fill="#c7ccd0" stroke="#6b7378" stroke-width="2"/><path d="M44 27v26M64 27v26" stroke="#6b7378" stroke-width="2"/>',
+  toggle: '<path d="M10 40h44" stroke="#6b7378" stroke-width="4" stroke-linecap="round"/><path d="M54 40l26-16M54 40l26 16" stroke="#6b7378" stroke-width="6" stroke-linecap="round"/><circle cx="54" cy="40" r="4" fill="#6b7378"/><path d="M10 34v12" stroke="#6b7378" stroke-width="4" stroke-linecap="round"/>'
+};
+function productPic(o) {
+  const svg = `<svg class="pimg" viewBox="0 0 100 80" role="img" aria-label="${esc(o.name)}"${o.img ? ' style="display:none"' : ""}>${PICS[o.pic] || PICS.sx}</svg>`;
+  if (!o.img) return svg;
+  // if the photo can't load, show the drawing instead
+  return `<img class="pimg" src="${esc(o.img)}" alt="${esc(o.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">${svg}`;
+}
 const SPEAKER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
 
 /* ---------- recommendation logic ---------- */
@@ -730,9 +788,7 @@ function surveyBtn(x) {
 function startView(x) {
   return `<h1>${esc(x.startTitle)}</h1>
     <p class="lead">${esc(x.startLead)}</p>
-    <button class="btn" type="button" data-act="start">${esc(x.start)}</button>
-    <div class="card"><h2>${esc(x.askTitle)}</h2><p class="lead">${esc(x.askLead)}</p>
-      <button class="btn secondary" type="button" data-act="ask">${MIC}<span>${esc(x.dockAsk)}</span></button></div>`;
+    <button class="btn" type="button" data-act="start">${esc(x.start)}</button>`;
 }
 
 function questionView(x, n) {
@@ -767,6 +823,10 @@ function resultView(x) {
   if (state.wall === "unsure") notes2.push(x.unsureWall);
   if (state.weight === "unsure") notes2.push(x.unsureWeight);
   const noteHtml = notes2.map((n) => `<p class="note">${esc(n)}</p>`).join("");
+  const opts = (CONFIG.options && CONFIG.options[r.key]) || [];
+  const prodsHtml = opts.length ? `<div class="card"><div class="label">${esc(x.optsTitle)}</div><div class="prods">${opts.map((o) =>
+    `<div class="prod">${productPic(o)}<div><b>${esc(o.name)}</b><p>${esc(o[state.lang] || o.en)}</p>
+      <span class="where">${PIN}${esc(o.where || (CONFIG.aisle.dowels ? CONFIG.aisle.dowels : x.whereDefault))}</span></div></div>`).join("")}</div></div>` : "";
   const heavyHtml = r.heavy ? `<div class="tip" role="note">${esc(x.heavyNote)}</div>` : "";
   return `<div class="card" role="region" aria-label="${esc(x.recTitle)}">
       <div class="label">${esc(x.recTitle)}</div>
@@ -775,8 +835,7 @@ function resultView(x) {
       <p class="note">${esc(x.shelfLine)}${esc(aisleDowel)}</p>
       ${heavyHtml}${noteHtml}
     </div>
-    <div class="card"><div class="label">${esc(x.packTitle)}</div>
-      <ul class="list">${p.pack.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>
+    ${prodsHtml}
     <div class="card"><div class="label">${esc(x.needTitle)}</div><ul class="list">${needItems}</ul></div>
     <div class="card"><div class="label">${esc(x.altTitle)}</div><p>${esc(alt)}</p></div>
     <div class="card"><div class="label">${esc(x.yourAnswers)}</div>
@@ -791,7 +850,6 @@ function askView(x) {
   const hist = state.asks.map((a, i) => {
     let btns = "";
     if (a.act === "result") btns += `<button class="btn small" type="button" data-act="showrec" data-i="${i}">${esc(x.showRec)}</button>`;
-    if (a.act === "staff" || !a.text) btns += `<button class="btn small secondary" type="button" data-act="callstaff">${HAND}<span>${esc(x.dockStaff)}</span></button>`;
     if (i === last && a.text && ttsOK()) btns += `<button class="btn small secondary" type="button" data-act="repeat">${SPEAKER}<span>${esc(x.repeat)}</span></button>`;
     return `<div class="turn"><div class="bubble q"><div class="label">${esc(x.youAsked)}</div>${esc(a.q)}</div>
       <div class="bubble"><div class="label">${esc(x.answer)}</div>${esc(a.text || x.noMatch)}</div>${btns}</div>`;
