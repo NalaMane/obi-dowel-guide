@@ -707,7 +707,7 @@ function answerQuestion(text, lang) {
 }
 
 /* ---------- speech output ---------- */
-const TTS = { on: true, unlocked: false };
+const TTS = { on: false, unlocked: false }; // reading answers aloud is switched off
 function ttsOK() { return typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined"; }
 function unlockTTS() { // iPhone only allows speech after a tap; speak something silent once on the first tap
   if (!ttsOK() || TTS.unlocked) return;
@@ -831,8 +831,8 @@ function questionView(x, n) {
     ${n === 2 ? `<button class="btn secondary" type="button" data-act="back1">${esc(x.back)}</button>` : ""}`;
 }
 
-function resultView(x) {
-  const r = recommend();
+function resultView(x, wall = state.wall, weight = state.weight) {
+  const r = recommend(wall, weight);
   const p = x.products[r.key];
   const alt = x.products[r.key].alt;
   const aisleDowel = CONFIG.aisle.dowels ? ` ${CONFIG.aisle.dowels}.` : "";
@@ -842,8 +842,8 @@ function resultView(x) {
     return `<li>${esc(x.need[n])}${esc(aisle)}</li>`;
   }).join("");
   const notes2 = [];
-  if (state.wall === "unsure") notes2.push(x.unsureWall);
-  if (state.weight === "unsure") notes2.push(x.unsureWeight);
+  if (wall === "unsure") notes2.push(x.unsureWall);
+  if (weight === "unsure") notes2.push(x.unsureWeight);
   const noteHtml = notes2.map((n) => `<p class="note">${esc(n)}</p>`).join("");
   const opts = (CONFIG.options && CONFIG.options[r.key]) || [];
   const prodCard = (o) => `<div class="prod">${productPic(o)}<div><b>${esc(o.name)}</b>
@@ -872,12 +872,12 @@ function askView(x) {
   const last = state.asks.length - 1;
   const hist = state.asks.map((a, i) => {
     let btns = "";
+    const qHtml = `<div class="bubble q"><div class="label">${esc(x.youAsked)}</div>${esc(a.q)}</div>`;
+    if (a.act === "result" && i === last) return `<div class="turn">${qHtml}${resultView(x, a.wall, a.weight)}</div>`;
     if (a.act === "result") btns += `<button class="btn small" type="button" data-act="showrec" data-i="${i}">${esc(x.showRec)}</button>`;
-    if (i === last && a.text && ttsOK()) btns += `<button class="btn small secondary" type="button" data-act="repeat">${SPEAKER}<span>${esc(x.repeat)}</span></button>`;
-    return `<div class="turn"><div class="bubble q"><div class="label">${esc(x.youAsked)}</div>${esc(a.q)}</div>
+    return `<div class="turn">${qHtml}
       <div class="bubble"><div class="label">${esc(x.answer)}</div>${esc(a.text || x.noMatch)}</div>${btns}</div>`;
   }).reverse().join(""); // newest first, right under the input
-  const ttsBtn = ttsOK() ? `<button class="btn small secondary" type="button" data-act="tts" aria-pressed="${TTS.on}">${SPEAKER}<span>${esc(TTS.on ? x.speakOn : x.speakOff)}</span></button>` : "";
   return `<h1>${esc(x.askTitle)}</h1>
     <p class="lead">${esc(x.askHint)}</p>
     <form class="field" id="askForm" autocomplete="off">
@@ -887,9 +887,8 @@ function askView(x) {
     <button class="btn" type="button" data-act="send">${esc(x.askSend)}</button>
     ${state.listening ? `<p class="note">${esc(x.micOn)}</p>` : ""}
     ${state.micMsg ? `<p class="note">${esc(state.micMsg)}</p>` : ""}
-    ${ttsBtn}
     <div style="display:flex;flex-direction:column;gap:14px">${hist}</div>
-    ${state.asks.length ? surveyBtn(x) : ""}
+    ${state.asks.length && state.asks[last].act !== "result" ? surveyBtn(x) : ""}
     <button class="btn secondary" type="button" data-act="start">${esc(x.askBack)}</button>`;
 }
 
@@ -947,7 +946,8 @@ function toggleMic() {
     };
     recog.onresult = (e) => {
       let txt = "", final = false;
-      for (let i = 0; i < e.results.length; i++) { txt += e.results[i][0].transcript; if (e.results[i].isFinal) final = true; }
+      const last = e.results[e.results.length - 1]; // iPhone repeats earlier words in each result, so only use the latest one
+      txt = last[0].transcript.trim(); final = last.isFinal;
       heard = txt;
       const inp = $("askInput"); if (inp) inp.value = txt; // show what was understood while speaking
       if (final) me._finish();
